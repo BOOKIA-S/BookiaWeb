@@ -1,4 +1,4 @@
-// Resource-level API functions, one per endpoint in api/API_CONTRACT.md.
+// Resource-level API functions, one per endpoint in the API contract (BOOKIA-S/BookiaAPI: API_CONTRACT.md).
 import { http } from './apiClient';
 
 export const booksApi = {

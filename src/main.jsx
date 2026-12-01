@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { AuthProvider } from './context/AuthProvider';
 import { ROUTER_FUTURE } from './services/routerFuture';
+import { registerServiceWorker } from './services/registerServiceWorker';
 import './index.css';
 
 createRoot(document.getElementById('root')).render(
@@ -15,3 +16,5 @@ createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </StrictMode>,
 );
+
+registerServiceWorker();

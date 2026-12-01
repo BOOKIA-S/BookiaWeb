@@ -21,3 +21,10 @@ Por eso **`VITE_API_URL` se deja vacía** en Vercel.
 Cada push a `main` publica otra vez; los Pull Requests reciben una URL de vista previa.
 
 > Si la primera carga tarda, es la API despertando en Render (se duerme tras 15 minutos sin tráfico).
+
+## Instalar la web como app (PWA)
+
+La web trae `manifest.webmanifest`, iconos en `public/icons/` y un service worker mínimo (`public/sw.js`) que solo guarda la carcasa de la app; nunca guarda llamadas a `/api`, así que precios y existencias siempre vienen de la API.
+
+- **iPhone (Safari):** abre la URL de Vercel, toca **Compartir** y luego **Añadir a pantalla de inicio**. Aparece el icono de BOOKIA y abre a pantalla completa.
+- **Android (Chrome):** abre la URL y toca **Instalar app** (o menú ⋮ > **Añadir a pantalla de inicio**).

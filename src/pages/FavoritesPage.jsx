@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import BookCard from '../components/BookCard';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessages';
 import { useAsync } from '../hooks/useAsync';
 import { useAuth } from '../hooks/useAuth';
@@ -33,19 +34,10 @@ export default function FavoritesPage() {
           Abre un libro y toca «Guardar en favoritos».
         </EmptyState>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {items.map((book) => (
             <li key={book._id}>
-              <Link
-                to={`/libros/${book._id}`}
-                className="card block p-5 transition hover:border-leather-300 hover:shadow-md"
-              >
-                {book.genre && (
-                  <span className="text-xs font-semibold text-leather-600">{book.genre}</span>
-                )}
-                <p className="font-serif text-lg font-bold text-ink">{book.title}</p>
-                <p className="text-sm text-stone-600">{book.author}</p>
-              </Link>
+              <BookCard book={book} />
             </li>
           ))}
         </ul>

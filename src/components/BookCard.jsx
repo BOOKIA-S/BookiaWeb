@@ -1,40 +1,37 @@
 import { Link } from 'react-router-dom';
-import { formatBookAvailability, formatPrice, lowestPrice, totalStock } from '../services/format';
+import { countAvailableStores, formatPrice, lowestPrice, totalStock } from '../services/format';
+import BookCover from './BookCover';
+import StockDot from './StockDot';
 
-export default function BookCard({ book }) {
+// One book on a shelf: cover first, then title, author, lowest price and availability.
+export default function BookCard({ book, eager = false }) {
   const price = lowestPrice(book);
-  const inStock = totalStock(book) > 0;
+  const total = totalStock(book);
   return (
     <Link
       to={`/libros/${book._id}`}
-      className="card group flex h-full flex-col p-5 transition hover:-translate-y-0.5 hover:border-leather-300 hover:shadow-md"
+      className="group flex h-full flex-col rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-leather-500"
     >
-      {book.genre && (
-        <span className="mb-3 self-start rounded-full bg-leather-50 px-2.5 py-0.5 text-xs font-semibold text-leather-700">
-          {book.genre}
-        </span>
-      )}
-      <h3 className="font-serif text-lg font-bold leading-snug text-ink group-hover:text-leather-700">
+      <BookCover
+        book={book}
+        eager={eager}
+        className="transition duration-200 ease-out group-hover:-translate-y-0.5 group-hover:shadow-[0_6px_14px_-8px_rgb(51_28_15/0.45)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+      />
+      <h3 className="mt-3 line-clamp-2 font-serif text-[1.05rem] font-semibold leading-snug text-ink group-hover:text-leather-700">
         {book.title}
       </h3>
-      <p className="mt-1 text-sm text-stone-600">{book.author}</p>
-      <div className="mt-auto flex items-end justify-between gap-2 pt-4">
-        <p className="text-sm text-stone-500">
-          {price !== null ? (
-            <>
-              desde{' '}
-              <span className="text-base font-bold text-leather-700">{formatPrice(price)}</span>
-            </>
-          ) : (
-            'Sin precio registrado'
-          )}
-        </p>
-        <p
-          className={`text-right text-xs font-medium ${inStock ? 'text-sage-700' : 'text-stone-500'}`}
-        >
-          {formatBookAvailability(book)}
-        </p>
-      </div>
+      <p className="mt-0.5 truncate text-sm text-stone-600">{book.author}</p>
+      <p className="mt-1.5">
+        {price !== null ? (
+          <span className="price">
+            {total > 0 && <span className="mr-1 text-sm font-normal text-stone-500">desde</span>}
+            {formatPrice(price)}
+          </span>
+        ) : (
+          <span className="text-sm text-stone-500">Sin precio registrado</span>
+        )}
+      </p>
+      <StockDot total={total} stores={countAvailableStores(book.offers)} className="mt-1" />
     </Link>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import AvailabilityBadge from '../components/AvailabilityBadge';
 import BackLink from '../components/BackLink';
+import BookCover from '../components/BookCover';
 import FavoriteButton from '../components/FavoriteButton';
 import ReserveButton from '../components/ReserveButton';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessages';
@@ -64,10 +65,9 @@ export default function BookDetailPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
         {/* lg:mt-11 = altura del título "Dónde conseguirlo" (2rem) + su margen (0.75rem), para alinear con las tarjetas */}
         <article className="card p-6 sm:p-8 lg:sticky lg:top-6 lg:mt-11">
+          <BookCover book={book} size="lg" eager className="mb-5 w-40 sm:w-48" />
           {book.genre && (
-            <span className="rounded-full bg-leather-50 px-2.5 py-0.5 text-xs font-semibold text-leather-700">
-              {book.genre}
-            </span>
+            <span className="text-sm font-semibold text-leather-700">{book.genre}</span>
           )}
           <h1 className="mt-3 font-serif text-3xl font-bold text-ink sm:text-4xl">{book.title}</h1>
           <p className="mt-1 text-lg text-stone-600">{book.author}</p>

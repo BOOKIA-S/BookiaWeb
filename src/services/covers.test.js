@@ -7,6 +7,7 @@ import {
   normalizeTitle,
   pickCover,
   resetCoverState,
+  storedCover,
   titleMatches,
 } from './covers';
 
@@ -151,5 +152,28 @@ describe('findCover', () => {
     );
     await Promise.all(Array.from({ length: 10 }, (_, i) => findCover({ title: `Libro ${i}` })));
     expect(peak).toBe(4);
+  });
+});
+
+describe('storedCover', () => {
+  it('reads the Open Library id from a saved cover_url', () => {
+    expect(storedCover({ cover_url: 'https://covers.openlibrary.org/b/id/4918600-L.jpg' })).toBe(
+      4918600,
+    );
+  });
+
+  it('keeps other https URLs and ignores empty or unsafe values', () => {
+    expect(storedCover({ cover_url: 'https://img.example.com/aura.jpg' })).toBe(
+      'https://img.example.com/aura.jpg',
+    );
+    expect(storedCover({ cover_url: '' })).toBeNull();
+    expect(storedCover({ cover_url: 'javascript:alert(1)' })).toBeNull();
+    expect(storedCover({})).toBeNull();
+  });
+
+  it('coverUrl passes a stored URL through untouched', () => {
+    expect(coverUrl('https://img.example.com/aura.jpg', 'L')).toBe(
+      'https://img.example.com/aura.jpg',
+    );
   });
 });

@@ -16,6 +16,7 @@ const BOOK_FIELDS = [
   { name: 'publisher', label: 'Editorial' },
   { name: 'edition', label: 'Edición' },
   { name: 'isbn', label: 'ISBN' },
+  { name: 'cover_url', label: 'URL de la portada (https, opcional)', type: 'url', wide: true },
 ];
 
 const EMPTY_OFFER = { enabled: true, store_id: '', price: '', stock: '1' };

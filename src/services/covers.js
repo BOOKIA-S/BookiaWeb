@@ -45,8 +45,21 @@ export function coverKey(book) {
   return `t:${normalizeTitle(book?.title)}|${normalizeTitle(book?.author)}`;
 }
 
+// `id` is an Open Library cover id, or a full URL for a cover stored outside Open Library.
 export function coverUrl(id, size = 'M') {
+  if (typeof id === 'string') return id;
   return `${IMAGE_URL}/${id}-${size}.jpg`;
+}
+
+const OPEN_LIBRARY_URL = /^https:\/\/covers\.openlibrary\.org\/b\/id\/(\d+)-[SML]\.jpg$/;
+
+// Cover saved in the API (book.cover_url): an Open Library id when it is one of theirs, so
+// the size can still be picked, the URL itself otherwise, or null when the book has none.
+export function storedCover(book) {
+  const url = typeof book?.cover_url === 'string' ? book.cover_url.trim() : '';
+  if (!url.startsWith('https://')) return null;
+  const match = OPEN_LIBRARY_URL.exec(url);
+  return match ? Number(match[1]) : url;
 }
 
 function readCache() {

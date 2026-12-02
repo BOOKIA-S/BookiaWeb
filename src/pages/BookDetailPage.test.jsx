@@ -9,6 +9,7 @@ import BookDetailPage from './BookDetailPage';
 vi.mock('../services/covers', () => ({
   findCover: () => Promise.resolve(null),
   cachedCover: () => null,
+  storedCover: () => null,
   coverUrl: (id) => `cover-${id}`,
 }));
 vi.mock('../services/bookiaApi', () => ({

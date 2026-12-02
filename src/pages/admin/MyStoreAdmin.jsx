@@ -88,7 +88,11 @@ export default function MyStoreAdmin() {
       success('Oferta actualizada.');
       detail.reload();
     } catch (err) {
-      fail(err);
+      fail(
+        err?.status === 409 && /feature/.test(err.message)
+          ? new Error('Solo puedes recomendar 5 libros a la vez. Quita una recomendación primero.')
+          : err,
+      );
     }
   }
 

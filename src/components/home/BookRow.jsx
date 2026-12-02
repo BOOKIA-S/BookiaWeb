@@ -35,7 +35,16 @@ export function SectionHeader({ id, title, note, href, children }) {
 }
 
 // A home section: a titled carousel of books. Hidden when it ends up empty.
-export default function BookRow({ id, title, note, href, books, loading, compact = false }) {
+export default function BookRow({
+  id,
+  title,
+  note,
+  href,
+  books,
+  loading,
+  compact = false,
+  ranked = false,
+}) {
   if (!loading && (!books || books.length === 0)) return null;
   const headingId = `${id}-title`;
   return (
@@ -61,8 +70,14 @@ export default function BookRow({ id, title, note, href, books, loading, compact
                 <CoverSkeleton />
               </CarouselItem>
             ))
-          : books.map((book) => (
+          : books.map((book, index) => (
               <CarouselItem key={book._id}>
+                {ranked && (
+                  <p className="mb-1 font-serif text-3xl font-semibold leading-none text-leather-300">
+                    <span className="sr-only">Número </span>
+                    {index + 1}
+                  </p>
+                )}
                 <BookCard book={book} />
               </CarouselItem>
             ))}

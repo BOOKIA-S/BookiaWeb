@@ -13,7 +13,7 @@ vi.mock('../services/covers', () => ({
   coverUrl: (id) => `cover-${id}`,
 }));
 vi.mock('../services/bookiaApi', () => ({
-  booksApi: { search: vi.fn(), filters: vi.fn() },
+  booksApi: { search: vi.fn(), filters: vi.fn(), picks: vi.fn(), top: vi.fn() },
   storesApi: { list: vi.fn() },
   favoritesApi: { list: vi.fn() },
   reservationsApi: { mine: vi.fn() },
@@ -81,6 +81,8 @@ function renderHome(path = '/', auth = { isAuthenticated: false }) {
 }
 
 beforeEach(() => {
+  booksApi.picks.mockResolvedValue({ items: [] });
+  booksApi.top.mockRejectedValue(Object.assign(new Error('Not found'), { status: 404 }));
   booksApi.filters.mockResolvedValue({ genres: ['Novela', 'Texto escolar'], publishers: [] });
   storesApi.list.mockResolvedValue([{ _id: 's1', name: 'Librería Azalea', address: 'Juárez 112' }]);
   booksApi.search.mockImplementation((params) => {
@@ -142,6 +144,41 @@ describe('HomePage landing', () => {
     expect(screen.getByText(/Pendiente · Vence en 3 h/)).toBeInTheDocument();
     const forYou = await screen.findByRole('region', { name: 'Para ti' });
     expect(within(forYou).getByText('Aura', { selector: 'h3' })).toBeInTheDocument();
+  });
+});
+
+describe('HomePage showcases from the API', () => {
+  it('shows the librero picks with their note and the most reserved books ranked', async () => {
+    booksApi.picks.mockResolvedValue({
+      items: [
+        {
+          _id: 'o9',
+          note: 'Se lee en una tarde',
+          price: 139,
+          store: { _id: 's1', name: 'Librería Azalea' },
+          book: books[1],
+        },
+      ],
+    });
+    booksApi.top.mockResolvedValue({ items: [books[0], books[1]], days: 30 });
+    renderHome();
+    const picks = await screen.findByRole('region', { name: 'Selección del librero' });
+    expect(within(picks).getByText('“Se lee en una tarde”')).toBeInTheDocument();
+    expect(within(picks).getByText('— Librería Azalea')).toBeInTheDocument();
+    expect(within(picks).getByRole('link')).toHaveAttribute('href', '/libros/b2');
+
+    const top = await screen.findByRole('region', { name: 'Lo más apartado' });
+    expect(within(top).getAllByText('Número')).toHaveLength(2);
+    expect(booksApi.top).toHaveBeenCalledWith({ days: 30, limit: 10 }, expect.anything());
+    expect(booksApi.search).toHaveBeenCalledWith({ limit: 12, sort: 'newest' }, expect.anything());
+  });
+
+  it('hides the showcases when the API does not have them yet', async () => {
+    booksApi.picks.mockRejectedValue(Object.assign(new Error('Not found'), { status: 404 }));
+    renderHome();
+    await screen.findByRole('region', { name: 'Para la escuela' });
+    expect(screen.queryByRole('region', { name: 'Selección del librero' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Lo más apartado' })).toBeNull();
   });
 });
 

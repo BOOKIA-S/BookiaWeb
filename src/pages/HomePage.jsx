@@ -3,6 +3,7 @@ import ActiveReservations from '../components/home/ActiveReservations';
 import BookRow from '../components/home/BookRow';
 import GenreCircles from '../components/home/GenreCircles';
 import HomeSearch from '../components/home/HomeSearch';
+import LibreroPicks from '../components/home/LibreroPicks';
 import StoreShelves from '../components/home/StoreShelves';
 import SearchResults from '../components/SearchResults';
 import { useAsync } from '../hooks/useAsync';
@@ -36,6 +37,15 @@ async function loadReader({ signal }) {
   return { favorites: favorites?.items ?? [], reservations: reservations?.items ?? [] };
 }
 
+// Showcases that need a recent API; an older API (404) just hides them.
+async function loadShowcase({ signal }) {
+  const [picks, top] = await Promise.all([
+    booksApi.picks({ limit: 12 }, { signal }).catch(() => null),
+    booksApi.top({ days: 30, limit: 10 }, { signal }).catch(() => null),
+  ]);
+  return { picks: picks?.items ?? [], top: top?.items ?? [] };
+}
+
 function useRow(params, enabled = true) {
   return useAsync(
     ({ signal }) =>
@@ -56,6 +66,8 @@ function Landing() {
   const hasSchool = genres.includes(SCHOOL_GENRE);
   const school = useRow({ genre: SCHOOL_GENRE }, hasSchool);
   const cheap = useRow({ max_price: CHEAP_PRICE });
+  const newest = useRow({ sort: 'newest', limit: 12 });
+  const showcase = useAsync(loadShowcase, []);
   const books = catalog.data?.books ?? [];
   const forYouBooks = forYou(reader.data?.favorites, books);
 
@@ -64,6 +76,7 @@ function Landing() {
       <HomeSearch />
       {reader.data && <ActiveReservations items={reader.data.reservations} />}
       <GenreCircles showcase={genreShowcase(books, genres)} />
+      <LibreroPicks picks={showcase.data?.picks} />
       {forYouBooks.length > 0 && (
         <BookRow
           id="for-you"
@@ -83,11 +96,26 @@ function Landing() {
         />
       )}
       <BookRow
+        id="top"
+        title="Lo más apartado"
+        note="Lo que más han apartado en Huauchinango este mes"
+        books={showcase.data?.top}
+        loading={showcase.loading}
+        ranked
+      />
+      <BookRow
         id="cheap"
         title={`Por menos de $${CHEAP_PRICE}`}
         href={`/?max_price=${CHEAP_PRICE}`}
         books={inStock(cheap.data?.items)}
         loading={cheap.loading}
+      />
+      <BookRow
+        id="newest"
+        title="Recién llegados"
+        note="Los últimos libros que entraron al catálogo"
+        books={newest.data?.items}
+        loading={newest.loading}
       />
       <BookRow
         id="last"

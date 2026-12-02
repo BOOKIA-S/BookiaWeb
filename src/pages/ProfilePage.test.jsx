@@ -62,4 +62,21 @@ describe('ProfilePage', () => {
     expect(updateProfile).toHaveBeenCalledWith({ name: 'Ana Lectora' });
     expect(await screen.findByRole('status')).toHaveTextContent('Tu nombre se actualizó.');
   });
+
+  it('offers account deletion only to readers', () => {
+    const { unmount } = renderProfile({
+      status: 'authenticated',
+      isAuthenticated: true,
+      user: READER,
+    });
+    expect(screen.getByRole('heading', { name: 'Eliminar mi cuenta' })).toBeInTheDocument();
+    unmount();
+    renderProfile({
+      status: 'authenticated',
+      isAuthenticated: true,
+      isAdmin: true,
+      user: { ...READER, role: 'admin' },
+    });
+    expect(screen.queryByRole('heading', { name: 'Eliminar mi cuenta' })).not.toBeInTheDocument();
+  });
 });

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ChangePasswordForm from '../components/ChangePasswordForm';
+import DeleteAccountSection from '../components/DeleteAccountSection';
 import { EmptyState, LoadingState } from '../components/StatusMessages';
 import { useAsync } from '../hooks/useAsync';
 import { useAuth } from '../hooks/useAuth';
@@ -163,6 +164,8 @@ export default function ProfilePage() {
           </button>
         </section>
       </div>
+
+      {user?.role === 'reader' && <DeleteAccountSection />}
     </div>
   );
 }

@@ -154,13 +154,15 @@ export default function PrivacyPage() {
           también revocar tu consentimiento.
         </p>
         <p>
-          Tu nombre y correo los puedes cambiar tú en{' '}
+          En{' '}
           <Link to="/perfil" className="font-semibold text-leather-700 hover:underline">
             Mi perfil
-          </Link>
-          . Para todo lo demás, incluido borrar tu cuenta, escribe a {email} desde el correo de tu
-          cuenta indicando qué derecho quieres ejercer. Es gratuito y te responderemos en un plazo
-          máximo de <Pending value="" label="plazo de respuesta según la ley vigente" />.
+          </Link>{' '}
+          puedes cambiar tu nombre y <strong>eliminar tu cuenta</strong> tú mismo: se borran al
+          momento tu cuenta, tus favoritos, tus avisos y tus apartados. Para todo lo demás, escribe
+          a {email} desde el correo de tu cuenta indicando qué derecho quieres ejercer. Es gratuito
+          y te responderemos en un plazo máximo de{' '}
+          <Pending value="" label="plazo de respuesta según la ley vigente" />.
         </p>
         <p>
           Si consideras que no atendimos tu solicitud, puedes acudir a la autoridad de protección de

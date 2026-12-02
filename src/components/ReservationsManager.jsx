@@ -3,6 +3,7 @@ import { useAsync } from '../hooks/useAsync';
 import { useNotice } from '../hooks/useNotice';
 import { reservationsApi, storesApi } from '../services/bookiaApi';
 import { formatDateTime, formatPrice } from '../services/format';
+import { ICONS } from './iconSet';
 import { RESERVATION_STATUS, managerActions } from '../services/reservations';
 import Notice from './admin/Notice';
 import ReservationStatusBadge from './ReservationStatusBadge';
@@ -92,7 +93,7 @@ export default function ReservationsManager({ showStoreFilter = false }) {
       {loading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={reload} />}
       {!loading && !error && items.length === 0 && (
-        <EmptyState title="No hay reservas con este filtro" />
+        <EmptyState title="No hay apartados con este filtro" icon={ICONS.reservation} />
       )}
       {!loading && !error && items.length > 0 && (
         <div className="card overflow-x-auto">

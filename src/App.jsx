@@ -15,6 +15,7 @@ import PrivacyPage from './pages/PrivacyPage';
 import ProfilePage from './pages/ProfilePage';
 import StoreDetailPage from './pages/StoreDetailPage';
 import StoresPage from './pages/StoresPage';
+import PanelSummary from './pages/admin/PanelSummary';
 import AdminLayout, { AdminIndexRedirect } from './pages/admin/AdminLayout';
 import AuditLogAdmin from './pages/admin/AuditLogAdmin';
 import BooksAdmin from './pages/admin/BooksAdmin';
@@ -53,6 +54,7 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<AdminIndexRedirect />} />
+            <Route path="resumen" element={<PanelSummary />} />
             {/* Admins see every store's reservations, store owners only their own. */}
             <Route path="reservas" element={<ReservationsAdmin />} />
             <Route element={<ProtectedRoute role="admin" />}>

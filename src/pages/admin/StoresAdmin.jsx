@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Notice from '../../components/admin/Notice';
 import ResourceForm from '../../components/admin/ResourceForm';
 import { EmptyState, ErrorState, LoadingState } from '../../components/StatusMessages';
+import { ICONS } from '../../components/iconSet';
 import { useAsync } from '../../hooks/useAsync';
 import { useNotice } from '../../hooks/useNotice';
 import { storesApi } from '../../services/bookiaApi';
@@ -51,7 +52,9 @@ export default function StoresAdmin() {
       )}
       {loading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={reload} />}
-      {!loading && !error && stores.length === 0 && <EmptyState title="No hay establecimientos" />}
+      {!loading && !error && stores.length === 0 && (
+        <EmptyState title="No hay librerías" icon={ICONS.store} />
+      )}
       {!loading && stores.length > 0 && (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[36rem] text-left text-sm">

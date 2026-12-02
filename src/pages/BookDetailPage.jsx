@@ -85,7 +85,7 @@ export default function BookDetailPage() {
         <section>
           <h2 className="mb-3 font-serif text-2xl font-bold text-leather-800">Dónde conseguirlo</h2>
           {offers.length === 0 ? (
-            <EmptyState title="Ningún establecimiento lo ofrece por ahora" />
+            <EmptyState title="Ninguna librería lo tiene por ahora" />
           ) : (
             <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {offers.map((offer) => (

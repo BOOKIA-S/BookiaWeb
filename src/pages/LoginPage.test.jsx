@@ -20,7 +20,7 @@ describe('LoginPage', () => {
   it('signs a reader in and offers a separate admin access', async () => {
     const login = vi.fn().mockResolvedValue({});
     renderPage({ login });
-    expect(screen.getByRole('link', { name: 'Soy administrador' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Entra al panel de tienda' })).toHaveAttribute(
       'href',
       '/admin/login',
     );

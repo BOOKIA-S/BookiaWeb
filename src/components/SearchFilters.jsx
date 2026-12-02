@@ -258,7 +258,7 @@ export default function SearchFilters({
               </div>
               <div>
                 <label htmlFor="store_id" className="label">
-                  Establecimiento
+                  Librería
                 </label>
                 <select
                   id="store_id"

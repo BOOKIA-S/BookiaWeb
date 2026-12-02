@@ -40,7 +40,7 @@ describe('SearchFilters', () => {
     await user.type(screen.getByPlaceholderText(/título o autor/i), 'Rulfo');
     await user.click(screen.getByRole('button', { name: /Filtros/ }));
     await user.selectOptions(screen.getByLabelText('Género'), 'Novela');
-    await user.selectOptions(screen.getByLabelText('Establecimiento'), 's1');
+    await user.selectOptions(screen.getByLabelText('Librería'), 's1');
     await user.type(screen.getByLabelText('Precio máx.'), '250');
     await user.click(screen.getByRole('button', { name: 'Ver resultados' }));
     expect(onApply).toHaveBeenCalledWith({

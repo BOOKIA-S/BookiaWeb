@@ -19,7 +19,7 @@ export default function StoreDetailPage() {
   if (error) {
     return error.status === 404 ? (
       <EmptyState title="Establecimiento no encontrado">
-        <BackLink to="/establecimientos">Ver todos los establecimientos</BackLink>
+        <BackLink to="/librerias">Ver todos los establecimientos</BackLink>
       </EmptyState>
     ) : (
       <ErrorState error={error} onRetry={reload} />
@@ -30,7 +30,7 @@ export default function StoreDetailPage() {
 
   return (
     <div className="space-y-6">
-      <BackLink to="/establecimientos">Todos los establecimientos</BackLink>
+      <BackLink to="/librerias">Todos los establecimientos</BackLink>
       <section className="card p-6 sm:p-8">
         <h1 className="font-serif text-3xl font-bold text-ink">{store.name}</h1>
         <div className="mt-3 space-y-1 text-stone-600">

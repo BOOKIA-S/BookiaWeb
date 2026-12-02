@@ -59,7 +59,7 @@ export function stockSummary(total, stores) {
   }
   return {
     level: 'ok',
-    label: stores > 0 ? `Disponible en ${formatStores(stores)}` : 'Disponible',
+    label: stores > 0 ? `En ${formatStores(stores)}` : 'Disponible',
   };
 }
 

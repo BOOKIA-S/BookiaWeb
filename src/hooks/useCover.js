@@ -1,26 +1,30 @@
 import { useEffect, useState } from 'react';
-import { cachedCover, findCover } from '../services/covers';
+import { cachedCover, findCover, storedCover } from '../services/covers';
 
-// Open Library cover id for a book: undefined while looking, null when there is none.
+// Cover for a book: the one saved in the API first (book.cover_url); only books without one
+// are looked up on Open Library. Returns an Open Library id or a URL (see coverUrl),
+// undefined while looking, and null when there is none.
 export function useCover(book) {
-  const [id, setId] = useState(() => (book ? cachedCover(book) : null));
+  const stored = storedCover(book);
+  const [found, setId] = useState(() => (book && !stored ? cachedCover(book) : null));
   const isbn = book?.isbn;
   const title = book?.title;
   const author = book?.author;
 
   useEffect(() => {
+    if (stored) return undefined;
     if (!title) {
       setId(null);
       return undefined;
     }
     let active = true;
-    findCover({ isbn, title, author }).then((found) => {
-      if (active) setId(found);
+    findCover({ isbn, title, author }).then((result) => {
+      if (active) setId(result);
     });
     return () => {
       active = false;
     };
-  }, [isbn, title, author]);
+  }, [stored, isbn, title, author]);
 
-  return id;
+  return stored ?? found;
 }

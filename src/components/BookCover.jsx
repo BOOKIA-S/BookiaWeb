@@ -70,7 +70,11 @@ export default function BookCover({ book, size = 'md', className = '', eager = f
         <img
           key={id}
           src={coverUrl(id, large ? 'L' : 'M')}
-          srcSet={large ? undefined : `${coverUrl(id, 'M')} 1x, ${coverUrl(id, 'L')} 2x`}
+          srcSet={
+            large || typeof id === 'string'
+              ? undefined
+              : `${coverUrl(id, 'M')} 1x, ${coverUrl(id, 'L')} 2x`
+          }
           alt=""
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"

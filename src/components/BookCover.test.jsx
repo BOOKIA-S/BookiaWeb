@@ -71,4 +71,25 @@ describe('BookCover', () => {
     fireEvent.error(img);
     expect(container.querySelector('img')).toBeNull();
   });
+
+  it('uses the cover saved in the API without searching Open Library', () => {
+    stubOpenLibrary([]);
+    const { container } = render(
+      <BookCover book={{ ...book, cover_url: 'https://covers.openlibrary.org/b/id/77-L.jpg' }} />,
+    );
+    const img = container.querySelector('img');
+    expect(img).toHaveAttribute('src', 'https://covers.openlibrary.org/b/id/77-M.jpg');
+    expect(img.getAttribute('srcset')).toContain('77-L.jpg 2x');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('shows a saved non Open Library cover as is', () => {
+    stubOpenLibrary([]);
+    const { container } = render(
+      <BookCover book={{ ...book, cover_url: 'https://img.example.com/p.jpg' }} />,
+    );
+    const img = container.querySelector('img');
+    expect(img).toHaveAttribute('src', 'https://img.example.com/p.jpg');
+    expect(img).not.toHaveAttribute('srcset');
+  });
 });

@@ -91,7 +91,7 @@ export default function MyReservationsPage() {
                     <dt className="text-xs font-semibold uppercase text-leather-600">Tienda</dt>
                     <dd>
                       <Link
-                        to={`/establecimientos/${reservation.store_id}`}
+                        to={`/librerias/${reservation.store_id}`}
                         className="text-leather-700 hover:underline"
                       >
                         {reservation.store?.name ?? '—'}

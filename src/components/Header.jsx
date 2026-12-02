@@ -209,7 +209,7 @@ export default function Header() {
                 </div>
               )}
             </div>
-            <NavLink to="/establecimientos" className={quickLinkClass}>
+            <NavLink to="/librerias" className={quickLinkClass}>
               <Icon path={ICONS.store} />
               <span className="hidden sm:inline">Librerías</span>
             </NavLink>

@@ -24,7 +24,7 @@ export default function StoresPage() {
         {stores.map((store) => (
           <li key={store._id}>
             <Link
-              to={`/establecimientos/${store._id}`}
+              to={`/librerias/${store._id}`}
               className="card block h-full p-5 transition hover:border-leather-300 hover:shadow-md"
             >
               <h2 className="font-serif text-lg font-bold text-ink">{store.name}</h2>

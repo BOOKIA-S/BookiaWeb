@@ -6,7 +6,7 @@ const STYLES = {
   out: { dot: 'border border-stone-400 bg-transparent', text: 'text-stone-500' },
 };
 
-// Three clear states: green "Disponible en 2 librerías", amber "Últimos 2", hollow "Agotado".
+// Three clear states: green "En 2 librerías", amber "Últimos 2", hollow "Agotado".
 export default function StockDot({ total, stores = 0, className = '' }) {
   const { level, label } = stockSummary(total, stores);
   const style = STYLES[level];

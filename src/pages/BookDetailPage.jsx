@@ -92,7 +92,7 @@ export default function BookDetailPage() {
                 <li key={offer._id} className="card flex flex-col gap-3 p-5">
                   <div className="flex items-start justify-between gap-3">
                     <Link
-                      to={`/establecimientos/${offer.store?._id}`}
+                      to={`/librerias/${offer.store?._id}`}
                       className="font-serif text-lg font-bold text-ink hover:text-leather-700"
                     >
                       {offer.store?.name}

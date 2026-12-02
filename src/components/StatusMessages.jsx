@@ -10,7 +10,7 @@ export function LoadingState({ label = 'Cargando…' }) {
 export function ErrorState({ error, onRetry }) {
   const message = error?.message || 'Ocurrió un error inesperado.';
   return (
-    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 text-center">
+    <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-6 text-center">
       <p className="font-semibold text-red-800">No pudimos cargar la información</p>
       <p className="mt-1 text-sm text-red-700">{message}</p>
       {onRetry && (
@@ -24,9 +24,9 @@ export function ErrorState({ error, onRetry }) {
 
 export function EmptyState({ title, children }) {
   return (
-    <div className="rounded-xl border border-dashed border-leather-200 bg-white/60 p-10 text-center">
-      <p className="font-serif text-lg font-semibold text-leather-800">{title}</p>
-      {children && <div className="mt-2 text-sm text-stone-600">{children}</div>}
+    <div className="mx-auto max-w-md py-12 text-center">
+      <p className="font-serif text-xl font-semibold text-ink">{title}</p>
+      {children && <div className="mt-2 text-stone-600">{children}</div>}
     </div>
   );
 }

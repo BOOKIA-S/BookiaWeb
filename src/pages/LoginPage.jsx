@@ -61,8 +61,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-5">
-      <section className="card overflow-hidden md:col-span-3">
+    <div className="mx-auto max-w-[26rem]">
+      <section className="card overflow-hidden">
         <div
           className="grid grid-cols-2 border-b border-leather-100 text-sm font-semibold"
           role="tablist"
@@ -89,13 +89,13 @@ export default function LoginPage() {
         </div>
         <form onSubmit={handleSubmit} className="space-y-4 p-6 sm:p-8">
           <div>
-            <h1 className="font-serif text-2xl font-bold text-leather-800">
+            <h1 className="font-serif text-2xl font-semibold text-ink">
               {isRegister ? 'Crea tu cuenta de lector' : '¡Hola de nuevo!'}
             </h1>
             <p className="mt-1 text-sm text-stone-600">
               {isRegister
-                ? 'Guarda tus libros favoritos y encuéntralos rápido.'
-                : 'Entra para ver tus favoritos. Buscar libros no requiere cuenta.'}
+                ? 'Aparta libros por 48 horas y guarda tus favoritos.'
+                : 'Entra para apartar libros y ver tus favoritos. Para buscar no necesitas cuenta.'}
             </p>
           </div>
           {isRegister && (
@@ -168,20 +168,12 @@ export default function LoginPage() {
         </form>
       </section>
 
-      <aside className="flex flex-col justify-between gap-4 rounded-xl bg-gradient-to-br from-leather-800 to-leather-900 p-6 text-white shadow-lg md:col-span-2">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-leather-300">
-            Establecimientos
-          </p>
-          <h2 className="mt-2 font-serif text-2xl font-bold">¿Eres administrador?</h2>
-          <p className="mt-2 text-sm text-leather-100">
-            Gestiona libros, precios y existencias de las librerías de Huauchinango.
-          </p>
-        </div>
-        <Link to="/admin/login" className="btn bg-white text-leather-800 hover:bg-leather-100">
-          Soy administrador
+      <p className="mt-6 text-center text-sm text-stone-600">
+        ¿Trabajas en una librería?{' '}
+        <Link to="/admin/login" className="font-semibold text-leather-700 hover:underline">
+          Entra al panel de tienda
         </Link>
-      </aside>
+      </p>
     </div>
   );
 }

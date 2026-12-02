@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 // The first thing on the home page: one question and a big search box, no hero card.
-export default function HomeSearch() {
+export default function HomeSearch({ compact = false }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
 
@@ -14,12 +14,16 @@ export default function HomeSearch() {
 
   return (
     <section className="mx-auto max-w-3xl pt-2 text-center sm:pt-8">
-      <h1 className="font-serif text-[1.9rem] font-semibold leading-tight text-ink sm:text-[2.75rem]">
-        ¿Quién lo tiene en Huauchinango?
-      </h1>
-      <p className="mx-auto mt-2 max-w-xl text-stone-600 sm:text-lg">
-        Precio y existencias de las librerías y papelerías del centro, en un solo lugar.
-      </p>
+      {!compact && (
+        <>
+          <h1 className="font-serif text-[1.9rem] font-semibold leading-tight text-ink sm:text-[2.75rem]">
+            ¿Quién lo tiene en Huauchinango?
+          </h1>
+          <p className="mx-auto mt-2 max-w-xl text-stone-600 sm:text-lg">
+            Precio y existencias de las librerías y papelerías del centro, en un solo lugar.
+          </p>
+        </>
+      )}
       <form role="search" onSubmit={handleSubmit} className="relative mt-6">
         <label htmlFor="q" className="sr-only">
           Buscar libros

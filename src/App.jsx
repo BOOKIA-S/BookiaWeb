@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import ReaderRoute from './components/ReaderRoute';
 import BookDetailPage from './pages/BookDetailPage';
 import ChangePasswordPage from './pages/ChangePasswordPage';
+import AboutPage from './pages/AboutPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import FavoritesPage from './pages/FavoritesPage';
 import HomePage from './pages/HomePage';
@@ -38,6 +39,7 @@ export default function App() {
         {/* Old addresses keep working. */}
         <Route path="establecimientos" element={<Navigate to="/librerias" replace />} />
         <Route path="establecimientos/:id" element={<StoreRedirect />} />
+        <Route path="sobre" element={<AboutPage />} />
         <Route path="ingresar" element={<LoginPage />} />
         <Route element={<ReaderRoute />}>
           <Route path="favoritos" element={<FavoritesPage />} />

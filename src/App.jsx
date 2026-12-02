@@ -11,6 +11,7 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import MyReservationsPage from './pages/MyReservationsPage';
 import NotFoundPage from './pages/NotFoundPage';
+import PrivacyPage from './pages/PrivacyPage';
 import ProfilePage from './pages/ProfilePage';
 import StoreDetailPage from './pages/StoreDetailPage';
 import StoresPage from './pages/StoresPage';
@@ -40,6 +41,7 @@ export default function App() {
         <Route path="establecimientos" element={<Navigate to="/librerias" replace />} />
         <Route path="establecimientos/:id" element={<StoreRedirect />} />
         <Route path="sobre" element={<AboutPage />} />
+        <Route path="privacidad" element={<PrivacyPage />} />
         <Route path="ingresar" element={<LoginPage />} />
         <Route element={<ReaderRoute />}>
           <Route path="favoritos" element={<FavoritesPage />} />

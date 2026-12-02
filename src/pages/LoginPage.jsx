@@ -22,6 +22,7 @@ export default function LoginPage() {
   const [values, setValues] = useState(EMPTY);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [accepted, setAccepted] = useState(false);
   const redirectTo = location.state?.from?.pathname || '/';
   const isRegister = mode === 'register';
 
@@ -147,6 +148,33 @@ export default function LoginPage() {
             />
             {isRegister && <p className="mt-1 text-xs text-stone-500">Mínimo 8 caracteres.</p>}
           </div>
+          {isRegister && (
+            <div className="space-y-2 rounded-md bg-kraft/50 p-3 text-xs leading-relaxed text-stone-700">
+              <p>
+                BOOKIA usa tu nombre y correo para crear tu cuenta y gestionar tus apartados y
+                favoritos. Solo la librería donde apartas ve los datos de ese apartado.
+              </p>
+              <label className="flex items-start gap-2 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  required
+                  checked={accepted}
+                  onChange={(event) => setAccepted(event.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-leather-700"
+                />
+                <span>
+                  He leído el{' '}
+                  <Link
+                    to="/privacidad"
+                    target="_blank"
+                    className="font-semibold text-leather-700 underline"
+                  >
+                    aviso de privacidad
+                  </Link>
+                </span>
+              </label>
+            </div>
+          )}
           {error && (
             <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
               {error}

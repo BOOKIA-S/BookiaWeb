@@ -53,6 +53,11 @@ export default function Footer() {
               Para librerías
             </Link>
           </li>
+          <li>
+            <Link to="/privacidad" className={linkClass}>
+              Aviso de privacidad
+            </Link>
+          </li>
         </Column>
         <Column title="Tu cuenta">
           <li>

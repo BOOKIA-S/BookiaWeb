@@ -103,6 +103,22 @@ describe('HomePage landing', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('?q=rulfo');
   });
 
+  it('offers six quick actions with icons', () => {
+    renderHome();
+    const nav = screen.getByRole('navigation', { name: 'Accesos rápidos' });
+    const links = within(nav).getAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Géneros',
+      'Librerías',
+      'Mis apartados',
+      'Para la escuela',
+      'Menos de $150',
+      'Favoritos',
+    ]);
+    expect(within(nav).getByRole('link', { name: 'Géneros' })).toHaveAttribute('href', '#generos');
+    expect(nav.querySelectorAll('svg')).toHaveLength(6);
+  });
+
   it('shows genre circles and the browsable sections with in-stock books only', async () => {
     renderHome();
     const genreLink = await screen.findByRole('link', { name: /Novela 2 libros/ });
@@ -140,8 +156,8 @@ describe('HomePage landing', () => {
       ],
     });
     renderHome('/', { isAuthenticated: true, isAdmin: false, isStoreOwner: false });
-    expect(await screen.findByRole('heading', { name: 'Tus apartados' })).toBeInTheDocument();
-    expect(screen.getByText(/Pendiente · Vence en 3 h/)).toBeInTheDocument();
+    const notice = await screen.findByRole('link', { name: /Tu apartado de Aura espera/ });
+    expect(notice).toHaveAttribute('href', '/mis-reservas');
     const forYou = await screen.findByRole('region', { name: 'Para ti' });
     expect(within(forYou).getByText('Aura', { selector: 'h3' })).toBeInTheDocument();
   });
@@ -149,28 +165,43 @@ describe('HomePage landing', () => {
 
 describe('HomePage showcases from the API', () => {
   it('shows the librero picks with their note and the most reserved books ranked', async () => {
+    const pick = (id, store, book, note) => ({ _id: id, note, price: 139, store, book });
+    const azalea = { _id: 's1', name: 'Librería Azalea' };
+    const necaxa = { _id: 's2', name: 'Papelería Necaxa' };
     booksApi.picks.mockResolvedValue({
       items: [
-        {
-          _id: 'o9',
-          note: 'Se lee en una tarde',
-          price: 139,
-          store: { _id: 's1', name: 'Librería Azalea' },
-          book: books[1],
-        },
+        pick('o1', azalea, books[1], 'Se lee en una tarde'),
+        pick('o2', azalea, books[0], 'Un clásico'),
+        pick('o3', necaxa, books[2], 'Para la tarea'),
       ],
     });
     booksApi.top.mockResolvedValue({ items: [books[0], books[1]], days: 30 });
     renderHome();
     const picks = await screen.findByRole('region', { name: 'Selección del librero' });
     expect(within(picks).getByText('“Se lee en una tarde”')).toBeInTheDocument();
-    expect(within(picks).getByText('— Librería Azalea')).toBeInTheDocument();
-    expect(within(picks).getByRole('link')).toHaveAttribute('href', '/libros/b2');
+    const links = within(picks).getAllByRole('link');
+    // One store at a time: Azalea, Necaxa, then Azalea again.
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      `/libros/${books[1]._id}`,
+      `/libros/${books[2]._id}`,
+      `/libros/${books[0]._id}`,
+    ]);
+    expect(within(picks).getAllByText('Librería Azalea')).toHaveLength(2);
 
     const top = await screen.findByRole('region', { name: 'Lo más apartado' });
     expect(within(top).getAllByText('Número')).toHaveLength(2);
     expect(booksApi.top).toHaveBeenCalledWith({ days: 30, limit: 10 }, expect.anything());
     expect(booksApi.search).toHaveBeenCalledWith({ limit: 12, sort: 'newest' }, expect.anything());
+  });
+
+  it('tops up a short pick list with the most reserved books as "Recomendados"', async () => {
+    booksApi.picks.mockResolvedValue({
+      items: [{ _id: 'o1', note: 'Breve', price: 99, store: { _id: 's1' }, book: books[1] }],
+    });
+    booksApi.top.mockResolvedValue({ items: [books[0], books[1]], days: 30 });
+    renderHome();
+    const shelf = await screen.findByRole('region', { name: 'Recomendados' });
+    expect(within(shelf).getAllByRole('link')).toHaveLength(2);
   });
 
   it('hides the showcases when the API does not have them yet', async () => {

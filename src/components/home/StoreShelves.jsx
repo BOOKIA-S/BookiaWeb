@@ -4,6 +4,8 @@ import { useAsync } from '../../hooks/useAsync';
 import { booksApi } from '../../services/bookiaApi';
 import { inStock } from '../../services/homeSections';
 import BookRow, { SectionHeader } from './BookRow';
+import { Icon } from '../icons';
+import { ICONS } from '../iconSet';
 
 function StoreShelf({ store }) {
   const shelf = useAsync(
@@ -14,8 +16,19 @@ function StoreShelf({ store }) {
   return (
     <div>
       <p className="mb-3 text-sm text-stone-600">
+        <Icon icon={ICONS.address} className="mr-1 inline h-4 w-4 align-[-3px] text-leather-600" />
         {store.address}
-        {store.schedule && <> · {store.schedule}</>} ·{' '}
+        {store.schedule && (
+          <>
+            {' · '}
+            <Icon
+              icon={ICONS.hours}
+              className="mr-1 inline h-4 w-4 align-[-3px] text-leather-600"
+            />
+            {store.schedule}
+          </>
+        )}{' '}
+        ·{' '}
         <Link
           to={`/librerias/${store._id}`}
           className="font-semibold text-leather-700 hover:underline"
@@ -53,8 +66,13 @@ export default function StoreShelves({ stores }) {
   }
 
   return (
-    <section aria-labelledby="stores-title">
-      <SectionHeader id="stores-title" title="Qué hay en cada librería" href="/librerias" />
+    <section id="librerias" aria-labelledby="stores-title" className="scroll-mt-24">
+      <SectionHeader
+        id="stores-title"
+        title="Qué hay en cada librería"
+        href="/librerias"
+        icon={ICONS.store}
+      />
       <div
         role="tablist"
         aria-label="Librerías"

@@ -6,6 +6,9 @@ import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessag
 import { useAsync } from '../hooks/useAsync';
 import { storesApi } from '../services/bookiaApi';
 import { formatPrice } from '../services/format';
+import { ICONS } from '../components/iconSet';
+import InfoLine from '../components/InfoLine';
+import { Icon } from '../components/icons';
 
 export default function StoreDetailPage() {
   const { id } = useParams();
@@ -19,7 +22,7 @@ export default function StoreDetailPage() {
   if (loading) return <LoadingState />;
   if (error) {
     return error.status === 404 ? (
-      <EmptyState title="Librería no encontrada">
+      <EmptyState title="Librería no encontrada" icon={ICONS.store}>
         <BackLink to="/librerias">Ver todas las librerías</BackLink>
       </EmptyState>
     ) : (
@@ -36,16 +39,15 @@ export default function StoreDetailPage() {
         <h1 className="font-serif text-3xl font-semibold text-ink">{store.name}</h1>
         <OpenStatus schedule={store.schedule} className="mt-2" />
         <div className="mt-3 space-y-1 text-stone-600">
-          {store.address && <p>{store.address}</p>}
+          {store.address && <InfoLine icon={ICONS.address}>{store.address}</InfoLine>}
+          {store.schedule && <InfoLine icon={ICONS.hours}>Horario: {store.schedule}</InfoLine>}
           {store.phone && (
-            <p>
-              Tel.{' '}
+            <InfoLine icon={ICONS.phone}>
               <a href={`tel:${store.phone}`} className="text-leather-600 hover:underline">
                 {store.phone}
               </a>
-            </p>
+            </InfoLine>
           )}
-          {store.schedule && <p>Horario: {store.schedule}</p>}
         </div>
         {store.maps_url && (
           <a
@@ -54,6 +56,7 @@ export default function StoreDetailPage() {
             rel="noopener noreferrer"
             className="btn-secondary mt-4"
           >
+            <Icon icon={ICONS.address} className="h-4 w-4" />
             Cómo llegar
           </a>
         )}
@@ -62,7 +65,7 @@ export default function StoreDetailPage() {
       <section>
         <h2 className="mb-3 font-serif text-2xl font-semibold text-ink">Libros en esta librería</h2>
         {offers.length === 0 ? (
-          <EmptyState title="Esta librería aún no tiene libros registrados" />
+          <EmptyState title="Esta librería aún no tiene libros registrados" icon={ICONS.newest} />
         ) : (
           <div className="card overflow-x-auto">
             <table className="w-full min-w-[32rem] text-left text-sm">

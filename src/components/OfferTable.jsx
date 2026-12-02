@@ -3,6 +3,9 @@ import { formatCopies, formatPrice, offerStock, stockLevel } from '../services/f
 import { bestOfferId } from '../services/offers';
 import OpenStatus from './OpenStatus';
 import ReserveButton from './ReserveButton';
+import InfoLine from './InfoLine';
+import { Icon } from './icons';
+import { ICONS } from './iconSet';
 
 const STOCK_STYLE = {
   ok: 'text-sage-700',
@@ -43,8 +46,9 @@ export default function OfferTable({ offers, bookId, onReserved }) {
               <div className="min-w-0">
                 <Link
                   to={`/librerias/${offer.store?._id}`}
-                  className="font-serif text-lg font-semibold text-ink hover:text-leather-700"
+                  className="flex items-center gap-2 font-serif text-lg font-semibold text-ink hover:text-leather-700"
                 >
+                  <Icon icon={ICONS.store} className="h-5 w-5 text-leather-600" />
                   {offer.store?.name}
                 </Link>
                 <OpenStatus schedule={offer.store?.schedule} className="mt-0.5 !font-normal" />
@@ -54,18 +58,21 @@ export default function OfferTable({ offers, bookId, onReserved }) {
                       Dirección y horario
                     </summary>
                     <div className="mt-1 space-y-0.5">
-                      {offer.store?.address && <p>{offer.store.address}</p>}
-                      {offer.store?.schedule && <p>{offer.store.schedule}</p>}
+                      {offer.store?.address && (
+                        <InfoLine icon={ICONS.address}>{offer.store.address}</InfoLine>
+                      )}
+                      {offer.store?.schedule && (
+                        <InfoLine icon={ICONS.hours}>{offer.store.schedule}</InfoLine>
+                      )}
                       {offer.store?.phone && (
-                        <p>
-                          Tel.{' '}
+                        <InfoLine icon={ICONS.phone}>
                           <a
                             href={`tel:${offer.store.phone}`}
                             className="text-leather-700 hover:underline"
                           >
                             {offer.store.phone}
                           </a>
-                        </p>
+                        </InfoLine>
                       )}
                       {offer.store?.maps_url && (
                         <a
@@ -84,10 +91,16 @@ export default function OfferTable({ offers, bookId, onReserved }) {
               <div className="text-right">
                 <p className="price text-xl">{formatPrice(offer.price)}</p>
                 {offer._id === best && (
-                  <p className="mt-0.5 text-xs font-semibold text-sage-700">Mejor precio</p>
+                  <p className="mt-0.5 flex items-center justify-end gap-1 text-xs font-semibold text-sage-700">
+                    <Icon icon={ICONS.price} className="h-3.5 w-3.5" />
+                    Mejor precio
+                  </p>
                 )}
               </div>
-              <p className={`text-sm font-semibold md:pt-1 ${STOCK_STYLE[level]}`}>
+              <p
+                className={`flex items-center gap-1.5 text-sm font-semibold md:pt-1 ${STOCK_STYLE[level]}`}
+              >
+                <Icon icon={level === 'low' ? ICONS.lastCopies : ICONS.stock} className="h-4 w-4" />
                 {stockText(stock)}
               </p>
               <div className="col-span-2 md:col-span-1 md:justify-self-end">

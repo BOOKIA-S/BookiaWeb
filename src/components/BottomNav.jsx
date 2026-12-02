@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { Icon } from './icons';
-import { ICONS } from './iconPaths';
+import { ICONS } from './iconSet';
 
 function Item({ to, icon, label, end = false }) {
   return (
@@ -17,7 +17,7 @@ function Item({ to, icon, label, end = false }) {
       >
         {({ isActive }) => (
           <>
-            <Icon path={icon} filled={isActive} className="h-6 w-6" />
+            <Icon icon={icon} strong={isActive} className="h-6 w-6" />
             {label}
           </>
         )}
@@ -39,17 +39,17 @@ export default function BottomNav() {
         <Item to="/" icon={ICONS.home} label="Inicio" end />
         <Item to="/librerias" icon={ICONS.store} label="Librerías" />
         {isManager ? (
-          <Item to="/admin" icon={ICONS.shield} label={isAdmin ? 'Admin' : 'Mi tienda'} />
+          <Item to="/admin" icon={ICONS.admin} label={isAdmin ? 'Admin' : 'Mi tienda'} />
         ) : (
           <>
-            <Item to="/favoritos" icon={ICONS.heart} label="Favoritos" />
-            <Item to="/mis-reservas" icon={ICONS.ticket} label="Apartados" />
+            <Item to="/favoritos" icon={ICONS.favorite} label="Favoritos" />
+            <Item to="/mis-reservas" icon={ICONS.reservation} label="Apartados" />
           </>
         )}
         {!isManager && (
           <Item
             to={isAuthenticated ? '/perfil' : '/ingresar'}
-            icon={ICONS.user}
+            icon={ICONS.account}
             label={isAuthenticated ? 'Cuenta' : 'Entrar'}
           />
         )}

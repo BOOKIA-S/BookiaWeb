@@ -6,6 +6,7 @@ import Pagination from './Pagination';
 import SearchFilters from './SearchFilters';
 import { CoverSkeleton } from './home/BookRow';
 import { EmptyState, ErrorState } from './StatusMessages';
+import { ICONS } from './iconSet';
 
 async function loadFilterOptions({ signal }) {
   const [filterData, stores] = await Promise.all([
@@ -61,7 +62,7 @@ export default function SearchResults() {
               {total === 1 ? '1 libro encontrado' : `${total} libros encontrados`}
             </p>
             {items.length === 0 ? (
-              <EmptyState title="No encontramos libros">
+              <EmptyState title="No encontramos libros" icon={ICONS.noResults}>
                 {hasFilters
                   ? 'Prueba con otras palabras o quita algunos filtros.'
                   : 'Aún no hay libros registrados.'}

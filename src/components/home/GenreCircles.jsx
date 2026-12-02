@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
-import { useCover } from '../../hooks/useCover';
-import { coverUrl } from '../../services/covers';
 import { genreColor } from '../../services/genreStyle';
+import { Icon } from '../icons';
+import { ICONS, genreIcon } from '../iconSet';
+import { SectionHeader } from './BookRow';
 
-function GenreCircle({ genre, book, count }) {
-  const id = useCover(book);
+function GenreCircle({ genre, count }) {
   const color = genreColor(genre);
   return (
     <li className="shrink-0 snap-start">
@@ -13,21 +13,10 @@ function GenreCircle({ genre, book, count }) {
         className="group flex w-[84px] flex-col items-center text-center sm:w-[96px]"
       >
         <span
-          className="relative grid h-[72px] w-[72px] place-items-center overflow-hidden rounded-full border-[3px] transition duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none sm:h-[84px] sm:w-[84px]"
-          style={{ borderColor: color, background: color }}
+          className="grid h-[72px] w-[72px] place-items-center rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-paper transition duration-200 group-hover:-translate-y-0.5 group-hover:ring-leather-300 motion-reduce:transition-none sm:h-[84px] sm:w-[84px]"
+          style={{ background: color }}
         >
-          {id ? (
-            <img
-              src={coverUrl(id, 'M')}
-              alt=""
-              loading="lazy"
-              className="h-full w-full scale-[1.6] object-cover"
-            />
-          ) : (
-            <span className="font-serif text-3xl font-semibold text-[#fbf3ea]" aria-hidden="true">
-              {genre.slice(0, 1)}
-            </span>
-          )}
+          <Icon icon={genreIcon(genre)} className="h-8 w-8 text-[#fbf3ea] sm:h-9 sm:w-9" />
         </span>
         <span className="mt-2 text-sm font-semibold leading-tight text-ink group-hover:text-leather-700">
           {genre}
@@ -40,14 +29,12 @@ function GenreCircle({ genre, book, count }) {
   );
 }
 
-// "Explora por género": a row of circles, each dressed with a cover of that genre.
+// "Explora por género": a row of circles, one line icon per genre (same icon as the menu).
 export default function GenreCircles({ showcase }) {
   if (!showcase?.length) return null;
   return (
-    <section aria-labelledby="genres-title">
-      <h2 id="genres-title" className="sr-only">
-        Explora por género
-      </h2>
+    <section id="generos" aria-labelledby="genres-title" className="scroll-mt-24">
+      <SectionHeader id="genres-title" title="Explora por género" icon={ICONS.genres} />
       <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-5 sm:overflow-visible sm:px-0">
         {showcase.map((item) => (
           <GenreCircle key={item.genre} {...item} />

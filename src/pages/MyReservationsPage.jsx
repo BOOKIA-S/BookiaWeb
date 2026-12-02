@@ -7,6 +7,7 @@ import { useAuth } from '../hooks/useAuth';
 import { reservationsApi } from '../services/bookiaApi';
 import { formatCopies, formatDateTime, formatPrice } from '../services/format';
 import { isActiveReservation } from '../services/reservations';
+import { ICONS } from '../components/iconSet';
 
 // Reader's reservations: what they set aside, where to pick it up and until when.
 export default function MyReservationsPage() {
@@ -22,7 +23,7 @@ export default function MyReservationsPage() {
   if (status === 'loading') return <LoadingState />;
   if (!isAuthenticated) {
     return (
-      <EmptyState title="Inicia sesión para ver tus reservas">
+      <EmptyState title="Inicia sesión para ver tus apartados" icon={ICONS.reservation}>
         <Link to="/ingresar" className="btn-primary mt-3">
           Inicia sesión o crea una cuenta
         </Link>
@@ -52,7 +53,7 @@ export default function MyReservationsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="font-serif text-3xl font-bold text-leather-800">Mis reservas</h1>
+        <h1 className="font-serif text-3xl font-bold text-leather-800">Mis apartados</h1>
         <p className="mt-1 text-sm text-stone-600">
           Una reserva aparta los ejemplares 48 horas. Recógelos y págalos directamente en la tienda.
         </p>
@@ -63,7 +64,7 @@ export default function MyReservationsPage() {
         </p>
       )}
       {items.length === 0 ? (
-        <EmptyState title="Aún no tienes reservas">
+        <EmptyState title="Aún no tienes apartados" icon={ICONS.reservation}>
           Abre un libro y toca «Reservar» en la tienda donde quieras recogerlo.
         </EmptyState>
       ) : (

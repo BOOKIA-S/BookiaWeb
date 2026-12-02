@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import BookCard from '../BookCard';
 import Carousel, { CarouselItem } from './Carousel';
+import { Icon } from '../icons';
 
 export function CoverSkeleton() {
   return (
@@ -13,11 +14,12 @@ export function CoverSkeleton() {
 }
 
 // Section header: serif title with a double rule, optional note, "Ver todos" link and arrows.
-export function SectionHeader({ id, title, note, href, children }) {
+export function SectionHeader({ id, title, note, href, icon, children }) {
   return (
     <div className="mb-4 flex items-end justify-between gap-4 border-b-[3px] border-double border-rule pb-2">
       <div className="min-w-0">
-        <h2 id={id} className="font-serif text-2xl font-semibold text-ink">
+        <h2 id={id} className="flex items-center gap-2 font-serif text-2xl font-semibold text-ink">
+          {icon && <Icon icon={icon} className="h-[22px] w-[22px] text-leather-700" />}
           {title}
         </h2>
         {note && <p className="mt-0.5 text-sm text-stone-600">{note}</p>}
@@ -42,6 +44,7 @@ export default function BookRow({
   href,
   books,
   loading,
+  icon,
   compact = false,
   ranked = false,
 }) {
@@ -49,6 +52,8 @@ export default function BookRow({
   const headingId = `${id}-title`;
   return (
     <section
+      id={compact ? undefined : id}
+      className="scroll-mt-24"
       aria-labelledby={compact ? undefined : headingId}
       aria-label={compact ? title : undefined}
     >
@@ -58,7 +63,7 @@ export default function BookRow({
           compact ? (
             <div className="mb-3 flex justify-end">{controls}</div>
           ) : (
-            <SectionHeader id={headingId} title={title} note={note} href={href}>
+            <SectionHeader id={headingId} title={title} note={note} href={href} icon={icon}>
               {controls}
             </SectionHeader>
           )

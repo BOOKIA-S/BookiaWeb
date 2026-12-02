@@ -113,7 +113,7 @@ describe('Header account menu', () => {
     renderHeader('/librerias', reader);
     expect(screen.queryByRole('button', { name: 'Salir' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Cuenta de Ana' }));
-    expect(screen.getByRole('menuitem', { name: 'Mis reservas' })).toHaveAttribute(
+    expect(screen.getByRole('menuitem', { name: 'Mis apartados' })).toHaveAttribute(
       'href',
       '/mis-reservas',
     );

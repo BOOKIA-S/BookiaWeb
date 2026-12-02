@@ -1,6 +1,6 @@
 // Pure helpers that decide what each home section shows.
+import { lowestPrice, totalStock } from './format';
 import { isActiveReservation } from './reservations';
-import { totalStock } from './format';
 
 const byTitle = (a, b) => String(a.title).localeCompare(String(b.title), 'es');
 
@@ -62,4 +62,48 @@ export function timeLeft(expiresAt, now = Date.now()) {
   const hours = Math.round(minutes / 60);
   if (hours < 48) return `Vence en ${hours} h`;
   return `Vence en ${Math.round(hours / 24)} días`;
+}
+
+const SHELF_MAX = 8;
+const SHELF_MIN_PICKS = 3;
+
+// Picks of all stores, one store at a time, so five picks of one store never come in a row.
+export function interleaveByStore(picks = []) {
+  const queues = new Map();
+  for (const pick of picks) {
+    const key = pick.store?._id ?? pick.store_id ?? '';
+    if (!queues.has(key)) queues.set(key, []);
+    queues.get(key).push(pick);
+  }
+  const result = [];
+  while (result.length < picks.length) {
+    for (const queue of queues.values()) {
+      if (queue.length) result.push(queue.shift());
+    }
+  }
+  return result;
+}
+
+// What the shelf shows: the librero picks, topped up with the most reserved books when the
+// stores have fewer than three picks (then the shelf is just "Recomendados").
+export function shelfItems(picks = [], top = []) {
+  const items = interleaveByStore(picks)
+    .slice(0, SHELF_MAX)
+    .map((pick) => ({
+      key: pick._id,
+      book: pick.book,
+      note: pick.note,
+      store: pick.store,
+      price: pick.price,
+    }));
+  const fromPicks = items.length >= SHELF_MIN_PICKS;
+  if (!fromPicks) {
+    const seen = new Set(items.map((item) => item.book?._id));
+    for (const book of top) {
+      if (items.length >= SHELF_MAX) break;
+      if (seen.has(book._id)) continue;
+      items.push({ key: `top-${book._id}`, book, price: lowestPrice(book) });
+    }
+  }
+  return { items, title: fromPicks ? 'Selección del librero' : 'Recomendados' };
 }

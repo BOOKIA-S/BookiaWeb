@@ -62,7 +62,7 @@ export default function Footer() {
         <Column title="Tu cuenta">
           <li>
             <Link to="/mis-reservas" className={linkClass}>
-              Mis reservas
+              Mis apartados
             </Link>
           </li>
           <li>

@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import AccountMenu from './AccountMenu';
 import GenreMenu from './GenreMenu';
 import { Icon } from './icons';
-import { ICONS } from './iconPaths';
+import { ICONS } from './iconSet';
 
 const linkClass = (active) =>
   `flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition ${
@@ -72,15 +72,18 @@ export default function Header() {
             <nav aria-label="Secciones" className="hidden items-center gap-1 md:flex">
               <GenreMenu buttonClass={linkClass} />
               <NavLink to="/librerias" className={({ isActive }) => linkClass(isActive)}>
+                <Icon icon={ICONS.store} className="h-4 w-4" />
                 Librerías
               </NavLink>
               {!isAdmin && !isStoreOwner && (
                 <NavLink to="/favoritos" className={({ isActive }) => linkClass(isActive)}>
+                  <Icon icon={ICONS.favorite} className="h-4 w-4" />
                   Favoritos
                 </NavLink>
               )}
               {(isAdmin || isStoreOwner) && (
                 <NavLink to="/admin" className={({ isActive }) => linkClass(isActive)}>
+                  <Icon icon={isAdmin ? ICONS.admin : ICONS.store} className="h-4 w-4" />
                   {isAdmin ? 'Administración' : 'Mi tienda'}
                 </NavLink>
               )}
@@ -95,7 +98,7 @@ export default function Header() {
               aria-label={headerSearchOpen ? 'Cerrar búsqueda' : 'Buscar'}
               className={linkClass(headerSearchOpen)}
             >
-              <Icon path={headerSearchOpen ? ICONS.close : ICONS.search} />
+              <Icon icon={headerSearchOpen ? ICONS.close : ICONS.search} />
             </button>
             <AccountMenu />
           </div>

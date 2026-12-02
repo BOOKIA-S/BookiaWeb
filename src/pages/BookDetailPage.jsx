@@ -9,6 +9,7 @@ import { useAsync } from '../hooks/useAsync';
 import { booksApi } from '../services/bookiaApi';
 import { formatPrice, offerStock } from '../services/format';
 import { sortOffers } from '../services/offers';
+import { ICONS } from '../components/iconSet';
 
 function metaLine(book) {
   return [book.publisher, book.edition, book.isbn && `ISBN ${book.isbn}`].filter(Boolean);
@@ -51,7 +52,7 @@ export default function BookDetailPage() {
   if (loading) return <LoadingState />;
   if (error) {
     return error.status === 404 ? (
-      <EmptyState title="Libro no encontrado">
+      <EmptyState title="Libro no encontrado" icon={ICONS.noResults}>
         <BackLink to="/">Volver a la búsqueda</BackLink>
       </EmptyState>
     ) : (
@@ -117,7 +118,7 @@ export default function BookDetailPage() {
               Te lo guardan 48 horas y lo pagas al recogerlo.
             </p>
             {offers.length === 0 ? (
-              <EmptyState title="Ninguna librería lo tiene por ahora" />
+              <EmptyState title="Ninguna librería lo tiene por ahora" icon={ICONS.store} />
             ) : (
               <OfferTable offers={offers} bookId={book._id} onReserved={handleReserved} />
             )}

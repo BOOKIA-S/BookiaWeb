@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { favoritesApi } from '../services/bookiaApi';
+import { Heart } from 'lucide-react';
 
 // Heart toggle for a book; anonymous readers are sent to the login screen.
 export default function FavoriteButton({ bookId }) {
@@ -46,16 +47,12 @@ export default function FavoriteButton({ bookId }) {
       aria-pressed={saved}
       className={saved ? 'btn-primary' : 'btn-secondary'}
     >
-      <svg
-        viewBox="0 0 24 24"
+      <Heart
+        aria-hidden="true"
         className="h-4 w-4"
         fill={saved ? 'currentColor' : 'none'}
-        stroke="currentColor"
-        strokeWidth="2"
-        aria-hidden="true"
-      >
-        <path d="M12 21s-7-4.4-9.3-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z" />
-      </svg>
+        strokeWidth={2}
+      />
       {saved ? 'En favoritos' : 'Guardar en favoritos'}
     </button>
   );

@@ -12,7 +12,7 @@ function reserveErrorText(err) {
   return err?.message || 'No se pudo reservar.';
 }
 
-// "Reservar" control on an offer card. Anonymous visitors are sent to the login screen;
+// "Apartar" control on an offer row. Anonymous visitors are sent to the login screen;
 // accounts that are not readers (admins, store owners) do not see it.
 export default function ReserveButton({ offer, bookId, onReserved }) {
   const { isAuthenticated, user } = useAuth();
@@ -45,7 +45,7 @@ export default function ReserveButton({ offer, bookId, onReserved }) {
   }
 
   return (
-    <div className="space-y-2 border-t border-leather-100 pt-3">
+    <div className="space-y-2">
       {options.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           {isAuthenticated && options.length > 1 && (
@@ -65,8 +65,14 @@ export default function ReserveButton({ offer, bookId, onReserved }) {
               </select>
             </label>
           )}
-          <button type="button" onClick={reserve} disabled={busy} className="btn-primary">
-            {busy ? 'Reservando…' : 'Reservar'}
+          <button
+            type="button"
+            onClick={reserve}
+            disabled={busy}
+            aria-label={offer.store?.name ? `Apartar en ${offer.store.name}` : undefined}
+            className="btn-primary"
+          >
+            {busy ? 'Apartando…' : 'Apartar'}
           </button>
         </div>
       )}
@@ -82,9 +88,6 @@ export default function ReserveButton({ offer, bookId, onReserved }) {
         <p role="alert" className="text-sm text-red-700">
           {feedback.text}
         </p>
-      )}
-      {!isAuthenticated && (
-        <p className="text-xs text-stone-500">Inicia sesión para apartar el libro por 48 horas.</p>
       )}
     </div>
   );

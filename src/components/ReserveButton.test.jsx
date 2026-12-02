@@ -30,7 +30,7 @@ function renderButton(auth, offer = OFFER, onReserved = vi.fn()) {
 describe('ReserveButton', () => {
   it('sends anonymous visitors to the login screen', async () => {
     renderButton({ isAuthenticated: false, user: null });
-    await userEvent.click(screen.getByRole('button', { name: 'Reservar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Apartar' }));
     expect(screen.getByText('Pantalla de ingreso')).toBeInTheDocument();
   });
 
@@ -38,7 +38,7 @@ describe('ReserveButton', () => {
     const fetch = mockFetch(() => jsonResponse({ _id: 'r1', quantity: 2 }, 201));
     const onReserved = renderButton(READER);
     await userEvent.selectOptions(screen.getByLabelText('Cantidad a reservar'), '2');
-    await userEvent.click(screen.getByRole('button', { name: 'Reservar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Apartar' }));
 
     const [url, options] = fetch.mock.calls[0];
     expect(url).toContain('/api/reservations');
@@ -53,7 +53,7 @@ describe('ReserveButton', () => {
   it('shows the API error when there are not enough copies', async () => {
     mockFetch(() => jsonResponse({ message: 'Not enough copies available' }, 409));
     renderButton(READER);
-    await userEvent.click(screen.getByRole('button', { name: 'Reservar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Apartar' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Ya no quedan suficientes ejemplares',
     );
@@ -61,11 +61,11 @@ describe('ReserveButton', () => {
 
   it('is hidden for admins', () => {
     renderButton({ isAuthenticated: true, user: { role: 'admin' } });
-    expect(screen.queryByRole('button', { name: 'Reservar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apartar' })).not.toBeInTheDocument();
   });
 
   it('is hidden when the offer is sold out', () => {
     renderButton(READER, { ...OFFER, stock: 0 });
-    expect(screen.queryByRole('button', { name: 'Reservar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apartar' })).not.toBeInTheDocument();
   });
 });

@@ -4,6 +4,9 @@ import { http } from './apiClient';
 export const booksApi = {
   search: (params, options) => http.get('/books', { ...options, params }),
   filters: (options) => http.get('/books/filters', options),
+  // "Selección del librero" and "Lo más apartado" (home page showcases).
+  picks: (params, options) => http.get('/books/picks', { ...options, params }),
+  top: (params, options) => http.get('/books/top', { ...options, params }),
   getById: (id, options) => http.get(`/books/${encodeURIComponent(id)}`, options),
   create: (book) => http.post('/books', book),
   update: (id, book) => http.put(`/books/${encodeURIComponent(id)}`, book),

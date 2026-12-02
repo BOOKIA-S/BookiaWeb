@@ -1,15 +1,17 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import ReaderRoute from './components/ReaderRoute';
 import BookDetailPage from './pages/BookDetailPage';
 import ChangePasswordPage from './pages/ChangePasswordPage';
+import AboutPage from './pages/AboutPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import FavoritesPage from './pages/FavoritesPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import MyReservationsPage from './pages/MyReservationsPage';
 import NotFoundPage from './pages/NotFoundPage';
+import PrivacyPage from './pages/PrivacyPage';
 import ProfilePage from './pages/ProfilePage';
 import StoreDetailPage from './pages/StoreDetailPage';
 import StoresPage from './pages/StoresPage';
@@ -22,14 +24,24 @@ import ReservationsAdmin from './pages/admin/ReservationsAdmin';
 import StoreOwnersAdmin from './pages/admin/StoreOwnersAdmin';
 import StoresAdmin from './pages/admin/StoresAdmin';
 
+function StoreRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/librerias/${id}`} replace />;
+}
+
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="libros/:id" element={<BookDetailPage />} />
-        <Route path="establecimientos" element={<StoresPage />} />
-        <Route path="establecimientos/:id" element={<StoreDetailPage />} />
+        <Route path="librerias" element={<StoresPage />} />
+        <Route path="librerias/:id" element={<StoreDetailPage />} />
+        {/* Old addresses keep working. */}
+        <Route path="establecimientos" element={<Navigate to="/librerias" replace />} />
+        <Route path="establecimientos/:id" element={<StoreRedirect />} />
+        <Route path="sobre" element={<AboutPage />} />
+        <Route path="privacidad" element={<PrivacyPage />} />
         <Route path="ingresar" element={<LoginPage />} />
         <Route element={<ReaderRoute />}>
           <Route path="favoritos" element={<FavoritesPage />} />

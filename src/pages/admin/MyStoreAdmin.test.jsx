@@ -105,12 +105,40 @@ describe('MyStoreAdmin', () => {
     await user.click(within(row).getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText('Oferta actualizada.')).toBeInTheDocument();
     expect(requests(fetchMock, 'PUT')).toEqual([
-      { url: '/api/offers/o1', body: { book_id: 'b1', store_id: 's1', price: 175, stock: 3 } },
+      {
+        url: '/api/offers/o1',
+        body: { book_id: 'b1', store_id: 's1', price: 175, stock: 3, featured_note: '' },
+      },
     ]);
 
     await user.click(within(row).getByRole('button', { name: 'Eliminar' }));
     expect(await screen.findByText('Oferta eliminada.')).toBeInTheDocument();
     expect(requests(fetchMock, 'DELETE')).toEqual([{ url: '/api/offers/o1', body: undefined }]);
+  });
+
+  it('saves a librero recommendation and explains the 5-pick limit', async () => {
+    const user = userEvent.setup();
+    let calls = 0;
+    mockFetch((url) => {
+      if (url.includes('/api/stores/s1')) return jsonResponse(STORE);
+      if (url.includes('/api/books')) return jsonResponse(BOOKS);
+      calls += 1;
+      return calls === 1
+        ? jsonResponse({ message: 'A store can feature at most 5 books' }, 409)
+        : jsonResponse({});
+    });
+    render(
+      <AuthContext.Provider value={{ user: OWNER }}>
+        <MyStoreAdmin />
+      </AuthContext.Provider>,
+    );
+    const row = within(await screen.findByRole('table'))
+      .getByText('Pedro Páramo')
+      .closest('tr');
+    await user.click(within(row).getByRole('button', { name: 'Editar' }));
+    await user.type(within(row).getByLabelText(/Recomendación del librero/), 'Clásico de Comala');
+    await user.click(within(row).getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText(/Solo puedes recomendar 5 libros/)).toBeInTheDocument();
   });
 
   it('explains when the account has no store assigned yet', async () => {

@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import AvailabilityBadge from '../components/AvailabilityBadge';
 import BackLink from '../components/BackLink';
+import OpenStatus from '../components/OpenStatus';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessages';
 import { useAsync } from '../hooks/useAsync';
 import { storesApi } from '../services/bookiaApi';
@@ -18,8 +19,8 @@ export default function StoreDetailPage() {
   if (loading) return <LoadingState />;
   if (error) {
     return error.status === 404 ? (
-      <EmptyState title="Establecimiento no encontrado">
-        <BackLink to="/establecimientos">Ver todos los establecimientos</BackLink>
+      <EmptyState title="Librería no encontrada">
+        <BackLink to="/librerias">Ver todas las librerías</BackLink>
       </EmptyState>
     ) : (
       <ErrorState error={error} onRetry={reload} />
@@ -30,9 +31,10 @@ export default function StoreDetailPage() {
 
   return (
     <div className="space-y-6">
-      <BackLink to="/establecimientos">Todos los establecimientos</BackLink>
-      <section className="card p-6 sm:p-8">
-        <h1 className="font-serif text-3xl font-bold text-ink">{store.name}</h1>
+      <BackLink to="/librerias">Todas las librerías</BackLink>
+      <section className="border-b-[3px] border-double border-rule pb-6">
+        <h1 className="font-serif text-3xl font-semibold text-ink">{store.name}</h1>
+        <OpenStatus schedule={store.schedule} className="mt-2" />
         <div className="mt-3 space-y-1 text-stone-600">
           {store.address && <p>{store.address}</p>}
           {store.phone && (
@@ -52,21 +54,19 @@ export default function StoreDetailPage() {
             rel="noopener noreferrer"
             className="btn-secondary mt-4"
           >
-            Ver en mapa
+            Cómo llegar
           </a>
         )}
       </section>
 
       <section>
-        <h2 className="mb-3 font-serif text-2xl font-bold text-leather-800">
-          Libros en este establecimiento
-        </h2>
+        <h2 className="mb-3 font-serif text-2xl font-semibold text-ink">Libros en esta librería</h2>
         {offers.length === 0 ? (
-          <EmptyState title="Este establecimiento aún no tiene libros registrados" />
+          <EmptyState title="Esta librería aún no tiene libros registrados" />
         ) : (
           <div className="card overflow-x-auto">
             <table className="w-full min-w-[32rem] text-left text-sm">
-              <thead className="bg-leather-50 text-xs uppercase tracking-wide text-leather-700">
+              <thead className="border-b border-rule text-sm text-stone-600">
                 <tr>
                   <th className="px-4 py-3">Libro</th>
                   <th className="px-4 py-3">Precio</th>

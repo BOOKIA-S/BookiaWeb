@@ -1,86 +1,137 @@
-import BookCard from '../components/BookCard';
-import Pagination from '../components/Pagination';
-import SearchFilters from '../components/SearchFilters';
-import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessages';
+import { useSearchParams } from 'react-router-dom';
+import ActiveReservations from '../components/home/ActiveReservations';
+import BookRow from '../components/home/BookRow';
+import GenreCircles from '../components/home/GenreCircles';
+import HomeSearch from '../components/home/HomeSearch';
+import LibreroPicks from '../components/home/LibreroPicks';
+import StoreShelves from '../components/home/StoreShelves';
+import SearchResults from '../components/SearchResults';
 import { useAsync } from '../hooks/useAsync';
-import { PAGE_SIZE, useSearchFilters } from '../hooks/useSearchFilters';
-import { booksApi, storesApi } from '../services/bookiaApi';
+import { useAuth } from '../hooks/useAuth';
+import { FILTER_KEYS } from '../hooks/useSearchFilters';
+import { booksApi, favoritesApi, reservationsApi, storesApi } from '../services/bookiaApi';
+import { forYou, genreShowcase, inStock, lastCopies } from '../services/homeSections';
 
-async function loadFilterOptions({ signal }) {
-  const [filterData, stores] = await Promise.all([
-    booksApi.filters({ signal }).catch(() => ({ genres: [], publishers: [] })),
+const SCHOOL_GENRE = 'Texto escolar';
+const CHEAP_PRICE = 150;
+
+async function loadCatalog({ signal }) {
+  const [catalog, filters, stores] = await Promise.all([
+    booksApi.search({ limit: 100 }, { signal }),
+    booksApi.filters({ signal }).catch(() => ({ genres: [] })),
     storesApi.list({ signal }).catch(() => []),
   ]);
-  return { ...filterData, stores: Array.isArray(stores) ? stores : [] };
+  return {
+    books: catalog?.items ?? [],
+    genres: filters?.genres ?? [],
+    stores: Array.isArray(stores) ? stores : [],
+  };
 }
 
-export default function HomePage() {
-  const { filters, page, applyFilters, setPage, clearFilters } = useSearchFilters();
-  const options = useAsync(loadFilterOptions, []);
-  const queryKey = JSON.stringify({ ...filters, page });
-  const results = useAsync(
-    ({ signal }) => booksApi.search({ ...filters, page, limit: PAGE_SIZE }, { signal }),
-    [queryKey],
-  );
+// Reader-only data; a failure just hides the personal sections.
+async function loadReader({ signal }) {
+  const [favorites, reservations] = await Promise.all([
+    favoritesApi.list({ signal }).catch(() => null),
+    reservationsApi.mine({ signal }).catch(() => null),
+  ]);
+  return { favorites: favorites?.items ?? [], reservations: reservations?.items ?? [] };
+}
 
-  const items = results.data?.items ?? [];
-  const total = results.data?.total ?? 0;
-  const hasFilters = Object.values(filters).some(Boolean);
+// Showcases that need a recent API; an older API (404) just hides them.
+async function loadShowcase({ signal }) {
+  const [picks, top] = await Promise.all([
+    booksApi.picks({ limit: 12 }, { signal }).catch(() => null),
+    booksApi.top({ days: 30, limit: 10 }, { signal }).catch(() => null),
+  ]);
+  return { picks: picks?.items ?? [], top: top?.items ?? [] };
+}
+
+function useRow(params, enabled = true) {
+  return useAsync(
+    ({ signal }) =>
+      enabled ? booksApi.search({ limit: 16, ...params }, { signal }) : Promise.resolve(null),
+    [JSON.stringify(params), enabled],
+  );
+}
+
+function Landing() {
+  const { isAuthenticated, isAdmin, isStoreOwner } = useAuth();
+  const isReader = isAuthenticated && !isAdmin && !isStoreOwner;
+  const catalog = useAsync(loadCatalog, []);
+  const reader = useAsync(
+    ({ signal }) => (isReader ? loadReader({ signal }) : Promise.resolve(null)),
+    [isReader],
+  );
+  const genres = catalog.data?.genres ?? [];
+  const hasSchool = genres.includes(SCHOOL_GENRE);
+  const school = useRow({ genre: SCHOOL_GENRE }, hasSchool);
+  const cheap = useRow({ max_price: CHEAP_PRICE });
+  const newest = useRow({ sort: 'newest', limit: 12 });
+  const showcase = useAsync(loadShowcase, []);
+  const books = catalog.data?.books ?? [];
+  const forYouBooks = forYou(reader.data?.favorites, books);
 
   return (
-    <div className="space-y-8">
-      <section className="rounded-2xl bg-gradient-to-br from-leather-700 to-leather-900 px-6 py-10 text-white shadow-lg sm:px-10 sm:py-14">
-        <p className="text-sm font-semibold uppercase tracking-widest text-leather-200">
-          Huauchinango, Puebla
-        </p>
-        <h1 className="mt-2 font-serif text-3xl font-bold leading-tight sm:text-5xl">
-          Encuentra libros en Huauchinango
-        </h1>
-        <p className="mt-3 max-w-2xl text-leather-100">
-          Consulta en un solo lugar qué librerías tienen el libro que buscas, a qué precio y si está
-          disponible.
-        </p>
-      </section>
-
-      <SearchFilters
-        filters={filters}
-        genres={options.data?.genres}
-        publishers={options.data?.publishers}
-        stores={options.data?.stores}
-        onApply={applyFilters}
-        onClear={clearFilters}
+    <div className="space-y-12 sm:space-y-14">
+      <HomeSearch />
+      {reader.data && <ActiveReservations items={reader.data.reservations} />}
+      <GenreCircles showcase={genreShowcase(books, genres)} />
+      <LibreroPicks picks={showcase.data?.picks} />
+      {forYouBooks.length > 0 && (
+        <BookRow
+          id="for-you"
+          title="Para ti"
+          note="Del mismo género que tus favoritos"
+          books={forYouBooks}
+        />
+      )}
+      {hasSchool && (
+        <BookRow
+          id="school"
+          title="Para la escuela"
+          note="Textos escolares con existencias en el centro"
+          href={`/?genre=${encodeURIComponent(SCHOOL_GENRE)}`}
+          books={inStock(school.data?.items)}
+          loading={school.loading}
+        />
+      )}
+      <BookRow
+        id="top"
+        title="Lo más apartado"
+        note="Lo que más han apartado en Huauchinango este mes"
+        books={showcase.data?.top}
+        loading={showcase.loading}
+        ranked
       />
-
-      <section aria-live="polite">
-        {results.loading && <LoadingState label="Buscando libros…" />}
-        {results.error && <ErrorState error={results.error} onRetry={results.reload} />}
-        {!results.loading && !results.error && (
-          <>
-            <p className="mb-4 text-sm text-stone-600">
-              {total === 1 ? '1 libro encontrado' : `${total} libros encontrados`}
-            </p>
-            {items.length === 0 ? (
-              <EmptyState title="No encontramos libros">
-                {hasFilters
-                  ? 'Prueba con otras palabras o quita algunos filtros.'
-                  : 'Aún no hay libros registrados.'}
-              </EmptyState>
-            ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((book) => (
-                  <BookCard key={book._id} book={book} />
-                ))}
-              </div>
-            )}
-            <Pagination
-              page={results.data?.page ?? page}
-              total={total}
-              limit={results.data?.limit ?? PAGE_SIZE}
-              onChange={setPage}
-            />
-          </>
-        )}
-      </section>
+      <BookRow
+        id="cheap"
+        title={`Por menos de $${CHEAP_PRICE}`}
+        href={`/?max_price=${CHEAP_PRICE}`}
+        books={inStock(cheap.data?.items)}
+        loading={cheap.loading}
+      />
+      <BookRow
+        id="newest"
+        title="Recién llegados"
+        note="Los últimos libros que entraron al catálogo"
+        books={newest.data?.items}
+        loading={newest.loading}
+      />
+      <BookRow
+        id="last"
+        title="Últimos ejemplares"
+        note="Quedan uno o dos en todo Huauchinango"
+        books={lastCopies(books)}
+        loading={catalog.loading}
+      />
+      <StoreShelves stores={catalog.data?.stores} />
     </div>
   );
+}
+
+// Without a search the home is a browsable storefront; with any filter it shows results.
+export default function HomePage() {
+  const [searchParams] = useSearchParams();
+  const searching = searchParams.has('page') || FILTER_KEYS.some((key) => searchParams.get(key));
+  return searching ? <SearchResults /> : <Landing />;
 }

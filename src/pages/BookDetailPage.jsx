@@ -1,27 +1,39 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import AvailabilityBadge from '../components/AvailabilityBadge';
+import { useParams } from 'react-router-dom';
 import BackLink from '../components/BackLink';
+import BookCover from '../components/BookCover';
 import FavoriteButton from '../components/FavoriteButton';
-import ReserveButton from '../components/ReserveButton';
+import OfferTable from '../components/OfferTable';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessages';
 import { useAsync } from '../hooks/useAsync';
 import { booksApi } from '../services/bookiaApi';
 import { formatPrice, offerStock } from '../services/format';
+import { sortOffers } from '../services/offers';
 
-function Meta({ label, value }) {
-  if (!value) return null;
-  return (
-    <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-leather-600">{label}</dt>
-      <dd className="mt-0.5 text-sm text-ink">{value}</dd>
-    </div>
-  );
+function metaLine(book) {
+  return [book.publisher, book.edition, book.isbn && `ISBN ${book.isbn}`].filter(Boolean);
 }
 
-function sortOffers(offers) {
-  return [...offers].sort(
-    (a, b) => Number(offerStock(b) > 0) - Number(offerStock(a) > 0) || a.price - b.price,
+// Phone-only bar above the bottom navigation: best price and a jump to the store list.
+function MobileReserveBar({ offer }) {
+  if (!offer) return null;
+  function jump() {
+    const list = document.getElementById('donde');
+    list?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    list?.querySelector('button.btn-primary')?.focus({ preventScroll: true });
+  }
+  return (
+    <div className="fixed inset-x-0 bottom-16 z-20 border-t border-rule bg-paper/95 px-4 py-2.5 backdrop-blur md:hidden">
+      <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+        <p className="min-w-0 text-sm leading-tight">
+          <span className="price text-lg">{formatPrice(offer.price)}</span>
+          <span className="block truncate text-stone-600">en {offer.store?.name}</span>
+        </p>
+        <button type="button" onClick={jump} className="btn-primary shrink-0 px-5">
+          Apartar
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -33,7 +45,7 @@ export default function BookDetailPage() {
     error,
     reload,
   } = useAsync(({ signal }) => booksApi.getById(id, { signal }), [id]);
-  // Copies reserved from this page, subtracted locally so the cards update without a reload.
+  // Copies reserved from this page, subtracted locally so the rows update without a reload.
   const [reserved, setReserved] = useState({});
 
   if (loading) return <LoadingState />;
@@ -53,85 +65,66 @@ export default function BookDetailPage() {
       stock: Math.max(0, offerStock(offer) - (reserved[offer._id] ?? 0)),
     })),
   );
+  const firstInStock = offers.find((offer) => offerStock(offer) > 0);
 
   function handleReserved(offerId, quantity) {
     setReserved((prev) => ({ ...prev, [offerId]: (prev[offerId] ?? 0) + quantity }));
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-16 md:pb-0">
       <BackLink to="/">Volver a la búsqueda</BackLink>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
-        {/* lg:mt-11 = altura del título "Dónde conseguirlo" (2rem) + su margen (0.75rem), para alinear con las tarjetas */}
-        <article className="card p-6 sm:p-8 lg:sticky lg:top-6 lg:mt-11">
-          {book.genre && (
-            <span className="rounded-full bg-leather-50 px-2.5 py-0.5 text-xs font-semibold text-leather-700">
-              {book.genre}
-            </span>
-          )}
-          <h1 className="mt-3 font-serif text-3xl font-bold text-ink sm:text-4xl">{book.title}</h1>
-          <p className="mt-1 text-lg text-stone-600">{book.author}</p>
-          <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
-            <Meta label="Editorial" value={book.publisher} />
-            <Meta label="Edición" value={book.edition} />
-            <Meta label="ISBN" value={book.isbn} />
-            <Meta label="Género" value={book.genre} />
-          </dl>
-          <div className="mt-6">
+      <div className="grid gap-8 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-12">
+        <aside className="flex gap-5 md:sticky md:top-20 md:block md:self-start">
+          <BookCover
+            book={book}
+            size="lg"
+            eager
+            className="w-32 shrink-0 shadow-[0_14px_30px_-16px_rgb(51_28_15/0.6)] md:w-full"
+          />
+          <div className="min-w-0 md:hidden">
+            {book.genre && <p className="text-sm font-semibold text-leather-700">{book.genre}</p>}
+            <h1 className="mt-1 font-serif text-2xl font-semibold leading-tight text-ink">
+              {book.title}
+            </h1>
+            <p className="mt-1 text-stone-600">{book.author}</p>
+          </div>
+          <div className="mt-5 hidden md:block">
             <FavoriteButton bookId={book._id} />
           </div>
-        </article>
+        </aside>
 
-        <section>
-          <h2 className="mb-3 font-serif text-2xl font-bold text-leather-800">Dónde conseguirlo</h2>
-          {offers.length === 0 ? (
-            <EmptyState title="Ningún establecimiento lo ofrece por ahora" />
-          ) : (
-            <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              {offers.map((offer) => (
-                <li key={offer._id} className="card flex flex-col gap-3 p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <Link
-                      to={`/establecimientos/${offer.store?._id}`}
-                      className="font-serif text-lg font-bold text-ink hover:text-leather-700"
-                    >
-                      {offer.store?.name}
-                    </Link>
-                    <AvailabilityBadge stock={offer.stock} />
-                  </div>
-                  <p className="text-2xl font-bold text-leather-700">{formatPrice(offer.price)}</p>
-                  <div className="space-y-1 text-sm text-stone-600">
-                    {offer.store?.address && <p>{offer.store.address}</p>}
-                    {offer.store?.phone && (
-                      <p>
-                        Tel.{' '}
-                        <a
-                          href={`tel:${offer.store.phone}`}
-                          className="text-leather-600 hover:underline"
-                        >
-                          {offer.store.phone}
-                        </a>
-                      </p>
-                    )}
-                    {offer.store?.schedule && <p>Horario: {offer.store.schedule}</p>}
-                  </div>
-                  {offer.store?.maps_url && (
-                    <a
-                      href={offer.store.maps_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-secondary self-start"
-                    >
-                      Ver en mapa
-                    </a>
-                  )}
-                  <ReserveButton offer={offer} bookId={book._id} onReserved={handleReserved} />
-                </li>
-              ))}
-            </ul>
+        <div className="min-w-0">
+          <header className="hidden md:block">
+            {book.genre && <p className="font-semibold text-leather-700">{book.genre}</p>}
+            <h1 className="mt-1 font-serif text-4xl font-semibold leading-tight text-ink lg:text-5xl">
+              {book.title}
+            </h1>
+            <p className="mt-2 text-xl text-stone-600">{book.author}</p>
+          </header>
+          {metaLine(book).length > 0 && (
+            <p className="text-sm text-stone-600 md:mt-4">{metaLine(book).join(' · ')}</p>
           )}
-        </section>
+          <div className="mt-4 md:hidden">
+            <FavoriteButton bookId={book._id} />
+          </div>
+
+          <section id="donde" aria-labelledby="donde-title" className="mt-8 scroll-mt-24">
+            <h2 id="donde-title" className="section-title mb-1">
+              Dónde conseguirlo
+            </h2>
+            <p className="mb-3 text-sm text-stone-600">
+              Te lo guardan 48 horas y lo pagas al recogerlo.
+            </p>
+            {offers.length === 0 ? (
+              <EmptyState title="Ninguna librería lo tiene por ahora" />
+            ) : (
+              <OfferTable offers={offers} bookId={book._id} onReserved={handleReserved} />
+            )}
+          </section>
+        </div>
       </div>
+      <MobileReserveBar offer={firstInStock} />
     </div>
   );
 }

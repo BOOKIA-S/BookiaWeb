@@ -20,7 +20,7 @@ describe('LoginPage', () => {
   it('signs a reader in and offers a separate admin access', async () => {
     const login = vi.fn().mockResolvedValue({});
     renderPage({ login });
-    expect(screen.getByRole('link', { name: 'Soy administrador' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Entra al panel de tienda' })).toHaveAttribute(
       'href',
       '/admin/login',
     );
@@ -37,6 +37,16 @@ describe('LoginPage', () => {
     await userEvent.type(screen.getByLabelText('Nombre'), 'Ana');
     await userEvent.type(screen.getByLabelText('Correo electrónico'), 'ana@bookia.mx');
     await userEvent.type(screen.getByLabelText('Contraseña'), 'secret123');
+    // The privacy checkbox starts unchecked and is required.
+    const consent = screen.getByRole('checkbox', { name: /aviso de privacidad/ });
+    expect(consent).not.toBeChecked();
+    expect(screen.getByRole('link', { name: 'aviso de privacidad' })).toHaveAttribute(
+      'href',
+      '/privacidad',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+    expect(register).not.toHaveBeenCalled();
+    await userEvent.click(consent);
     await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
     expect(register).toHaveBeenCalledWith({
       name: 'Ana',

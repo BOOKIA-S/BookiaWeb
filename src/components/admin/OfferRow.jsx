@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { formatPrice, parseStock } from '../../services/format';
 import AvailabilityBadge from '../AvailabilityBadge';
 
-// One offer row with inline editing of price and stock.
+// One offer row with inline editing of price, stock and the librero's recommendation.
 // `label` replaces the first cell (the store name by default).
 export default function OfferRow({ offer, label, onSave, onDelete }) {
   const [editing, setEditing] = useState(false);
   const [price, setPrice] = useState(String(offer.price));
   const [stock, setStock] = useState(String(offer.stock ?? 0));
   const [stockError, setStockError] = useState('');
+  const [note, setNote] = useState(offer.featured_note ?? '');
 
   async function handleSave() {
     const parsed = parseStock(stock);
@@ -17,20 +18,42 @@ export default function OfferRow({ offer, label, onSave, onDelete }) {
       return;
     }
     setStockError('');
-    await onSave(offer, { price: Number(price), stock: parsed.value });
+    await onSave(offer, { price: Number(price), stock: parsed.value, featured_note: note.trim() });
     setEditing(false);
   }
 
   function handleCancel() {
     setPrice(String(offer.price));
     setStock(String(offer.stock ?? 0));
+    setNote(offer.featured_note ?? '');
     setStockError('');
     setEditing(false);
   }
 
   return (
     <tr>
-      <td className="px-4 py-3 font-semibold">{label ?? offer.store?.name}</td>
+      <td className="px-4 py-3">
+        <p className="font-semibold">{label ?? offer.store?.name}</p>
+        {editing ? (
+          <label className="mt-2 block text-xs text-stone-600">
+            Recomendación del librero (opcional, se muestra en el inicio)
+            <textarea
+              rows={2}
+              maxLength={280}
+              className="input mt-1 text-sm"
+              placeholder="Por qué lo recomiendas, en una o dos frases"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </label>
+        ) : (
+          offer.featured_note && (
+            <p className="mt-1 text-xs text-leather-700">
+              <span className="font-semibold">★ Recomendado:</span> {offer.featured_note}
+            </p>
+          )
+        )}
+      </td>
       <td className="px-4 py-3">
         {editing ? (
           <input

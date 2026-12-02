@@ -1,15 +1,21 @@
 // Display helpers shared across pages.
 
-const currencyFormatter = new Intl.NumberFormat('es-MX', {
+const wholeFormatter = new Intl.NumberFormat('es-MX', {
+  style: 'currency',
+  currency: 'MXN',
+  maximumFractionDigits: 0,
+});
+const centsFormatter = new Intl.NumberFormat('es-MX', {
   style: 'currency',
   currency: 'MXN',
   minimumFractionDigits: 2,
 });
 
+// Local prices read like a shop label: "$470", or "$89.50" only when there are cents.
 export function formatPrice(value) {
   const number = Number(value);
-  if (value === null || value === undefined || Number.isNaN(number)) return '—';
-  return `${currencyFormatter.format(number)} MXN`;
+  if (value === null || value === undefined || value === '' || Number.isNaN(number)) return '—';
+  return Number.isInteger(number) ? wholeFormatter.format(number) : centsFormatter.format(number);
 }
 
 export function formatDateTime(value) {

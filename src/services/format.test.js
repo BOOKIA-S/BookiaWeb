@@ -15,8 +15,11 @@ import {
 } from './format';
 
 describe('format helpers', () => {
-  it('formats prices in MXN', () => {
-    expect(formatPrice(150)).toMatch(/\$150\.00 MXN/);
+  it('formats prices like a shop label', () => {
+    expect(formatPrice(150)).toBe('$150');
+    expect(formatPrice(1250)).toBe('$1,250');
+    expect(formatPrice(89.5)).toBe('$89.50');
+    expect(formatPrice('')).toBe('—');
     expect(formatPrice(null)).toBe('—');
     expect(formatPrice('abc')).toBe('—');
   });

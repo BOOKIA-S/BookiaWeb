@@ -6,6 +6,9 @@ export default {
       colors: {
         paper: '#fbf7f0',
         ink: '#2b2118',
+        // Hairline rules and quiet surfaces of the "printed page" look.
+        rule: '#e8d9c4',
+        kraft: '#f4e2cc',
         leather: {
           50: '#fbf3ea',
           100: '#f4e2cc',
@@ -25,7 +28,20 @@ export default {
         },
       },
       fontFamily: {
-        serif: ['Georgia', 'Cambria', '"Times New Roman"', 'serif'],
+        // Self-hosted with @fontsource (see main.jsx): no request to Google at runtime.
+        serif: ['"Literata Variable"', 'Georgia', 'Cambria', '"Times New Roman"', 'serif'],
+        sans: [
+          '"Source Sans 3 Variable"',
+          'system-ui',
+          '-apple-system',
+          '"Segoe UI"',
+          'sans-serif',
+        ],
+      },
+      borderRadius: {
+        // Small radii feel printed rather than "SaaS app".
+        DEFAULT: '4px',
+        md: '6px',
       },
     },
   },

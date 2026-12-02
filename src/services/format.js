@@ -51,6 +51,18 @@ export function stockLevel(stock) {
   return n <= LOW_STOCK_THRESHOLD ? 'low' : 'ok';
 }
 
+// Book-level availability for the stock dot: 'ok' / 'low' / 'out' with its label.
+export function stockSummary(total, stores) {
+  if (total <= 0) return { level: 'out', label: 'Agotado' };
+  if (total <= LOW_STOCK_THRESHOLD) {
+    return { level: 'low', label: total === 1 ? 'Último ejemplar' : `Últimos ${total}` };
+  }
+  return {
+    level: 'ok',
+    label: stores > 0 ? `Disponible en ${formatStores(stores)}` : 'Disponible',
+  };
+}
+
 // Text for a single offer's stock: "3 ejemplares" or "Agotado".
 export function formatStock(stock) {
   return stockLevel(stock) === 'out' ? 'Agotado' : formatCopies(stock);

@@ -66,9 +66,9 @@ export default function HomePage() {
                   : 'Aún no hay libros registrados.'}
               </EmptyState>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((book) => (
-                  <BookCard key={book._id} book={book} />
+              <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                {items.map((book, index) => (
+                  <BookCard key={book._id} book={book} eager={index < 4} />
                 ))}
               </div>
             )}

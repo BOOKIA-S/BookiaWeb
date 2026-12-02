@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import ActiveReservations from '../components/home/ActiveReservations';
 import BookRow from '../components/home/BookRow';
 import GenreCircles from '../components/home/GenreCircles';
@@ -70,9 +70,15 @@ function Landing() {
   const showcase = useAsync(loadShowcase, []);
   const books = catalog.data?.books ?? [];
   const forYouBooks = forYou(reader.data?.favorites, books);
+  const accountDeleted = Boolean(useLocation().state?.accountDeleted);
 
   return (
     <div className="space-y-12 sm:space-y-14">
+      {accountDeleted && (
+        <p role="status" className="rounded-md border border-rule bg-kraft px-4 py-3 text-ink">
+          Tu cuenta y tus datos se eliminaron. Puedes seguir buscando libros sin cuenta.
+        </p>
+      )}
       <HomeSearch />
       {reader.data && <ActiveReservations items={reader.data.reservations} />}
       <GenreCircles showcase={genreShowcase(books, genres)} />

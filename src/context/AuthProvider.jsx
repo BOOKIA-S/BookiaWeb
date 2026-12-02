@@ -58,6 +58,13 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  // Deletes the reader's own account; the API also clears the session cookie.
+  const deleteAccount = useCallback(async (password) => {
+    await authApi.deleteMe(password);
+    setUser(null);
+    setStatus('anonymous');
+  }, []);
+
   const value = useMemo(() => {
     const isAdmin = user?.role === 'admin';
     const isStoreOwner = user?.role === 'store_owner';
@@ -76,9 +83,20 @@ export function AuthProvider({ children }) {
       updateProfile,
       changePassword,
       logout,
+      deleteAccount,
       refresh,
     };
-  }, [user, status, login, register, updateProfile, changePassword, logout, refresh]);
+  }, [
+    user,
+    status,
+    login,
+    register,
+    updateProfile,
+    changePassword,
+    logout,
+    deleteAccount,
+    refresh,
+  ]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

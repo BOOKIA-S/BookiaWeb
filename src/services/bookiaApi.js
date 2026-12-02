@@ -34,6 +34,8 @@ export const authApi = {
   me: () => http.get('/auth/me'),
   updateMe: (profile) => http.patch('/auth/me', profile),
   changePassword: (passwords) => http.patch('/auth/password', passwords),
+  // Readers only: deletes the account and everything tied to it (204).
+  deleteMe: (password) => http.delete('/auth/me', { body: { password } }),
 };
 
 export const favoritesApi = {

@@ -1,5 +1,7 @@
 import useEmblaCarousel from 'embla-carousel-react';
 import { useCallback, useEffect, useState } from 'react';
+import { Icon } from '../icons';
+import { ICONS } from '../iconSet';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -13,16 +15,10 @@ function Arrow({ direction, onClick, disabled, label }) {
       aria-label={label}
       className="grid h-9 w-9 place-items-center rounded-full border border-rule text-leather-700 transition hover:border-leather-400 hover:bg-leather-50 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
     >
-      <svg
-        viewBox="0 0 24 24"
+      <Icon
+        icon={direction === 'prev' ? ICONS.chevronLeft : ICONS.chevronRight}
         className="h-4 w-4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        aria-hidden="true"
-      >
-        <path d={direction === 'prev' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
-      </svg>
+      />
     </button>
   );
 }

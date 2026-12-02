@@ -1,18 +1,12 @@
-// Line icon; paths live in iconPaths.js.
-
-export function Icon({ path, className = 'h-5 w-5', filled = false }) {
+// Line icon from the shared set (iconSet.js). Decorative: the text next to it says what it is.
+export function Icon({ icon: Glyph, className = 'h-5 w-5', strong = false }) {
+  if (!Glyph) return null;
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill={filled ? 'currentColor' : 'none'}
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <Glyph
       aria-hidden="true"
-    >
-      <path d={path} />
-    </svg>
+      focusable="false"
+      className={`shrink-0 ${className}`}
+      strokeWidth={strong ? 2.25 : 1.75}
+    />
   );
 }

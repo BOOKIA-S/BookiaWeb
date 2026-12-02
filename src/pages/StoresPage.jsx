@@ -3,6 +3,9 @@ import OpenStatus from '../components/OpenStatus';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessages';
 import { useAsync } from '../hooks/useAsync';
 import { storesApi } from '../services/bookiaApi';
+import { ICONS } from '../components/iconSet';
+import InfoLine from '../components/InfoLine';
+import { Icon } from '../components/icons';
 
 export default function StoresPage() {
   const { data, loading, error, reload } = useAsync(({ signal }) => storesApi.list({ signal }), []);
@@ -19,7 +22,7 @@ export default function StoresPage() {
       {loading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={reload} />}
       {!loading && !error && stores.length === 0 && (
-        <EmptyState title="Aún no hay librerías registradas" />
+        <EmptyState title="Aún no hay librerías registradas" icon={ICONS.store} />
       )}
       <ul className="divide-y divide-rule">
         {stores.map((store) => (
@@ -32,11 +35,14 @@ export default function StoresPage() {
                 {store.name}
               </Link>
               <OpenStatus schedule={store.schedule} className="mt-1" />
-              <p className="mt-1 text-sm text-stone-600">{store.address}</p>
-              {store.schedule && <p className="text-sm text-stone-500">{store.schedule}</p>}
+              <div className="mt-1.5 space-y-0.5 text-sm text-stone-600">
+                {store.address && <InfoLine icon={ICONS.address}>{store.address}</InfoLine>}
+                {store.schedule && <InfoLine icon={ICONS.hours}>{store.schedule}</InfoLine>}
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <Link to={`/librerias/${store._id}`} className="btn-primary">
+                <Icon icon={ICONS.newest} className="h-4 w-4" />
                 Ver sus libros
               </Link>
               {store.maps_url && (
@@ -46,11 +52,13 @@ export default function StoresPage() {
                   rel="noopener noreferrer"
                   className="btn-secondary"
                 >
+                  <Icon icon={ICONS.address} className="h-4 w-4" />
                   Cómo llegar
                 </a>
               )}
               {store.phone && (
                 <a href={`tel:${store.phone}`} className="btn-secondary">
+                  <Icon icon={ICONS.phone} className="h-4 w-4" />
                   Llamar
                 </a>
               )}

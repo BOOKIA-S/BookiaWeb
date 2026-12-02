@@ -6,6 +6,7 @@ import { EmptyState, LoadingState } from '../components/StatusMessages';
 import { useAsync } from '../hooks/useAsync';
 import { useAuth } from '../hooks/useAuth';
 import { favoritesApi } from '../services/bookiaApi';
+import { ICONS } from '../components/iconSet';
 
 const ROLE_LABELS = { admin: 'Administrador', reader: 'Lector', store_owner: 'Dueño de tienda' };
 
@@ -34,7 +35,7 @@ export default function ProfilePage() {
   if (status === 'loading') return <LoadingState />;
   if (!isAuthenticated) {
     return (
-      <EmptyState title="Inicia sesión para ver tu perfil">
+      <EmptyState title="Inicia sesión para ver tu perfil" icon={ICONS.account}>
         <Link to="/ingresar" className="btn-primary mt-3">
           Inicia sesión o crea una cuenta
         </Link>
@@ -151,7 +152,7 @@ export default function ProfilePage() {
           </Link>
           {user?.role === 'reader' && (
             <Link to="/mis-reservas" className="btn-secondary w-full">
-              Mis reservas
+              Mis apartados
             </Link>
           )}
           {isAdmin && (

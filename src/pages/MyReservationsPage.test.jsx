@@ -61,6 +61,6 @@ describe('MyReservationsPage', () => {
   it('shows an empty state without reservations', async () => {
     mockFetch(() => jsonResponse({ items: [] }));
     renderPage({ status: 'authenticated', isAuthenticated: true });
-    expect(await screen.findByText('Aún no tienes reservas')).toBeInTheDocument();
+    expect(await screen.findByText('Aún no tienes apartados')).toBeInTheDocument();
   });
 });

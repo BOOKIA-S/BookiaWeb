@@ -4,6 +4,7 @@ import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessag
 import { useAsync } from '../hooks/useAsync';
 import { useAuth } from '../hooks/useAuth';
 import { favoritesApi } from '../services/bookiaApi';
+import { ICONS } from '../components/iconSet';
 
 export default function FavoritesPage() {
   const { status, isAuthenticated } = useAuth();
@@ -15,7 +16,7 @@ export default function FavoritesPage() {
   if (status === 'loading') return <LoadingState />;
   if (!isAuthenticated) {
     return (
-      <EmptyState title="Guarda tus libros favoritos">
+      <EmptyState title="Guarda tus libros favoritos" icon={ICONS.favorite}>
         <Link to="/ingresar" className="btn-primary mt-3">
           Inicia sesión o crea una cuenta
         </Link>
@@ -30,7 +31,7 @@ export default function FavoritesPage() {
     <div className="space-y-4">
       <h1 className="font-serif text-3xl font-bold text-leather-800">Mis favoritos</h1>
       {items.length === 0 ? (
-        <EmptyState title="Aún no tienes favoritos">
+        <EmptyState title="Aún no tienes favoritos" icon={ICONS.favorite}>
           Abre un libro y toca «Guardar en favoritos».
         </EmptyState>
       ) : (

@@ -7,6 +7,7 @@ import {
   inStock,
   lastCopies,
   timeLeft,
+  shelfItems,
 } from './homeSections';
 
 const book = (id, title, genre, stock) => ({ _id: id, title, genre, total_stock: stock });
@@ -62,5 +63,40 @@ describe('home sections', () => {
     expect(timeLeft('2026-12-06T12:00:00Z', now)).toBe('Vence en 4 días');
     expect(timeLeft('2026-12-01T12:00:00Z', now)).toBe('Venció');
     expect(timeLeft('nope', now)).toBe('');
+  });
+});
+
+describe('shelfItems', () => {
+  const store = (id) => ({ _id: id, name: id });
+  const pick = (id, storeId) => ({
+    _id: id,
+    note: 'n',
+    price: 1,
+    store: store(storeId),
+    book: { _id: `b${id}` },
+  });
+
+  it('alternates stores and keeps at most 8 picks', () => {
+    const picks = ['1a', '2a', '3a', '4b', '5c', '6a', '7a', '8b', '9b', '10a'].map((id) =>
+      pick(id, id.slice(-1)),
+    );
+    const { items, title } = shelfItems(picks, []);
+    expect(title).toBe('Selección del librero');
+    expect(items).toHaveLength(8);
+    expect(items.slice(0, 3).map((item) => item.store._id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('becomes "Recomendados" with the most reserved books when there are fewer than 3 picks', () => {
+    const top = [
+      { _id: 'b1a', offers: [] },
+      { _id: 'x', offers: [{ price: 50, stock: 1 }] },
+    ];
+    const { items, title } = shelfItems([pick('1a', 'a')], top);
+    expect(title).toBe('Recomendados');
+    expect(items.map((item) => item.book._id)).toEqual(['b1a', 'x']);
+  });
+
+  it('is empty without picks or top books', () => {
+    expect(shelfItems(undefined, undefined).items).toEqual([]);
   });
 });

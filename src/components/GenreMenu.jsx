@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useDismiss } from '../hooks/useDismiss';
 import { booksApi } from '../services/bookiaApi';
 import { Icon } from './icons';
-import { ICONS } from './iconPaths';
+import { ICONS, genreIcon } from './iconSet';
 
 // "Géneros" button with a dropdown that filters the search by genre.
 export default function GenreMenu({ buttonClass }) {
@@ -40,7 +40,7 @@ export default function GenreMenu({ buttonClass }) {
         aria-haspopup="menu"
         className={buttonClass(open)}
       >
-        <Icon path={ICONS.menu} />
+        <Icon icon={ICONS.genres} className="h-4 w-4" />
         <span>Géneros</span>
       </button>
       {open && (
@@ -60,12 +60,16 @@ export default function GenreMenu({ buttonClass }) {
                     type="button"
                     role="menuitem"
                     onClick={() => goToGenre(genre)}
-                    className={`w-full rounded px-2 py-1.5 text-left text-sm transition ${
+                    className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm transition ${
                       activeGenre === genre
                         ? 'bg-leather-100 font-semibold text-leather-800'
                         : 'hover:bg-leather-50 hover:text-leather-700'
                     }`}
                   >
+                    <Icon
+                      icon={genre ? genreIcon(genre) : ICONS.genres}
+                      className="h-4 w-4 text-leather-600"
+                    />
                     {genre || 'Todos los libros'}
                   </button>
                 </li>

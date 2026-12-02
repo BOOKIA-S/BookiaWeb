@@ -1,38 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { Icon } from './icons';
+import { ICONS } from './iconSet';
 
 const EMPTY = { q: '', genre: '', publisher: '', store_id: '', min_price: '', max_price: '' };
 const FILTER_FIELDS = ['genre', 'publisher', 'store_id', 'min_price', 'max_price'];
 
-const FilterIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    className="h-5 w-5"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    aria-hidden="true"
-  >
-    <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
-    <circle cx="16" cy="6" r="2" />
-    <circle cx="10" cy="12" r="2" />
-    <circle cx="18" cy="18" r="2" />
-  </svg>
-);
-
-const CloseIcon = ({ className = 'h-5 w-5' }) => (
-  <svg
-    viewBox="0 0 24 24"
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    aria-hidden="true"
-  >
-    <path d="M6 6l12 12M18 6 6 18" />
-  </svg>
-);
+const FilterIcon = () => <Icon icon={ICONS.filters} />;
+const CloseIcon = ({ className = 'h-5 w-5' }) => <Icon icon={ICONS.close} className={className} />;
 
 // Human label for an applied filter, shown as a removable chip.
 function chipLabel(key, value, stores) {

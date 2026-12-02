@@ -3,10 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useDismiss } from '../hooks/useDismiss';
 import { Icon } from './icons';
-import { ICONS } from './iconPaths';
+import { ICONS } from './iconSet';
 
 const itemClass =
-  'block w-full rounded px-3 py-2 text-left text-sm text-ink hover:bg-leather-50 hover:text-leather-700';
+  'flex w-full items-center gap-2.5 rounded px-3 py-2 text-left text-sm text-ink hover:bg-leather-50 hover:text-leather-700';
 
 // Account button: "Entrar" when signed out, otherwise an avatar menu that holds
 // profile, reservations and "Salir" (never loose in the header).
@@ -24,7 +24,7 @@ export default function AccountMenu() {
         to="/ingresar"
         className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-leather-100 hover:bg-white/10 hover:text-white"
       >
-        <Icon path={ICONS.user} />
+        <Icon icon={ICONS.account} />
         <span>Entrar</span>
       </Link>
     );
@@ -56,7 +56,7 @@ export default function AccountMenu() {
         <span className="hidden lg:inline" aria-hidden="true">
           Hola, {firstName}
         </span>
-        <Icon path={ICONS.chevron} className="hidden h-4 w-4 lg:block" />
+        <Icon icon={ICONS.chevronDown} className="hidden h-4 w-4 lg:block" />
       </button>
       {open && (
         <div
@@ -69,23 +69,28 @@ export default function AccountMenu() {
           {isReader && (
             <>
               <Link role="menuitem" to="/perfil" onClick={close} className={itemClass}>
+                <Icon icon={ICONS.account} className="h-4 w-4" />
                 Mi perfil
               </Link>
               <Link role="menuitem" to="/mis-reservas" onClick={close} className={itemClass}>
-                Mis reservas
+                <Icon icon={ICONS.reservation} className="h-4 w-4" />
+                Mis apartados
               </Link>
               <Link role="menuitem" to="/favoritos" onClick={close} className={itemClass}>
+                <Icon icon={ICONS.favorite} className="h-4 w-4" />
                 Favoritos
               </Link>
             </>
           )}
           {(isAdmin || isStoreOwner) && (
             <Link role="menuitem" to="/admin" onClick={close} className={itemClass}>
+              <Icon icon={isAdmin ? ICONS.admin : ICONS.store} className="h-4 w-4" />
               {isAdmin ? 'Administración' : 'Mi tienda'}
             </Link>
           )}
           <div className="my-1 border-t border-rule" />
           <button type="button" role="menuitem" onClick={handleLogout} className={itemClass}>
+            <Icon icon={ICONS.logout} className="h-4 w-4" />
             Salir
           </button>
         </div>

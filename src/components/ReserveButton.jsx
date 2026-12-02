@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { reservationsApi } from '../services/bookiaApi';
 import { quantityOptions } from '../services/reservations';
+import { Icon } from './icons';
+import { ICONS } from './iconSet';
 
 function reserveErrorText(err) {
   if (err?.status === 409) return 'Ya no quedan suficientes ejemplares en esta tienda.';
@@ -72,6 +74,7 @@ export default function ReserveButton({ offer, bookId, onReserved }) {
             aria-label={offer.store?.name ? `Apartar en ${offer.store.name}` : undefined}
             className="btn-primary"
           >
+            <Icon icon={ICONS.reserve} className="h-4 w-4" />
             {busy ? 'Apartando…' : 'Apartar'}
           </button>
         </div>

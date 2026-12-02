@@ -1,9 +1,8 @@
 import { useLocation, useSearchParams } from 'react-router-dom';
-import ActiveReservations from '../components/home/ActiveReservations';
+import { ICONS } from '../components/iconSet';
 import BookRow from '../components/home/BookRow';
 import GenreCircles from '../components/home/GenreCircles';
-import HomeSearch from '../components/home/HomeSearch';
-import LibreroPicks from '../components/home/LibreroPicks';
+import Mostrador from '../components/home/Mostrador';
 import StoreShelves from '../components/home/StoreShelves';
 import SearchResults from '../components/SearchResults';
 import { useAsync } from '../hooks/useAsync';
@@ -79,21 +78,18 @@ function Landing() {
           Tu cuenta y tus datos se eliminaron. Puedes seguir buscando libros sin cuenta.
         </p>
       )}
-      <HomeSearch />
-      {reader.data && <ActiveReservations items={reader.data.reservations} />}
+      <Mostrador
+        reservations={reader.data?.reservations}
+        picks={showcase.data?.picks}
+        top={showcase.data?.top}
+        showcaseLoading={showcase.loading}
+        hasSchool={hasSchool}
+      />
       <GenreCircles showcase={genreShowcase(books, genres)} />
-      <LibreroPicks picks={showcase.data?.picks} />
-      {forYouBooks.length > 0 && (
-        <BookRow
-          id="for-you"
-          title="Para ti"
-          note="Del mismo género que tus favoritos"
-          books={forYouBooks}
-        />
-      )}
       {hasSchool && (
         <BookRow
-          id="school"
+          id="escuela"
+          icon={ICONS.school}
           title="Para la escuela"
           note="Textos escolares con existencias en el centro"
           href={`/?genre=${encodeURIComponent(SCHOOL_GENRE)}`}
@@ -103,32 +99,45 @@ function Landing() {
       )}
       <BookRow
         id="top"
+        icon={ICONS.top}
         title="Lo más apartado"
         note="Lo que más han apartado en Huauchinango este mes"
         books={showcase.data?.top}
         loading={showcase.loading}
         ranked
       />
+      {forYouBooks.length > 0 && (
+        <BookRow
+          id="para-ti"
+          icon={ICONS.forYou}
+          title="Para ti"
+          note="Del mismo género que tus favoritos"
+          books={forYouBooks}
+        />
+      )}
       <BookRow
-        id="cheap"
+        id="menos-150"
+        icon={ICONS.price}
         title={`Por menos de $${CHEAP_PRICE}`}
         href={`/?max_price=${CHEAP_PRICE}`}
         books={inStock(cheap.data?.items)}
         loading={cheap.loading}
       />
       <BookRow
-        id="newest"
-        title="Recién llegados"
-        note="Los últimos libros que entraron al catálogo"
-        books={newest.data?.items}
-        loading={newest.loading}
-      />
-      <BookRow
-        id="last"
+        id="ultimos"
+        icon={ICONS.lastCopies}
         title="Últimos ejemplares"
         note="Quedan uno o dos en todo Huauchinango"
         books={lastCopies(books)}
         loading={catalog.loading}
+      />
+      <BookRow
+        id="recien"
+        icon={ICONS.newest}
+        title="Recién llegados"
+        note="Los últimos libros que entraron al catálogo"
+        books={newest.data?.items}
+        loading={newest.loading}
       />
       <StoreShelves stores={catalog.data?.stores} />
     </div>

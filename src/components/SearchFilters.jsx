@@ -8,6 +8,24 @@ const FILTER_FIELDS = ['genre', 'publisher', 'store_id', 'min_price', 'max_price
 const FilterIcon = () => <Icon icon={ICONS.filters} />;
 const CloseIcon = ({ className = 'h-5 w-5' }) => <Icon icon={ICONS.close} className={className} />;
 
+const FOCUSABLE = 'button:not([disabled]), select, input, a[href], [tabindex="0"]';
+
+// Keeps Tab and Shift+Tab cycling inside `container` (a modal drawer).
+function trapTab(event, container) {
+  const items = [...(container?.querySelectorAll(FOCUSABLE) ?? [])];
+  if (items.length === 0) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const inside = container.contains(document.activeElement);
+  if (event.shiftKey && (document.activeElement === first || !inside)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 // Human label for an applied filter, shown as a removable chip.
 function chipLabel(key, value, stores) {
   if (key === 'store_id') return stores.find((store) => store._id === value)?.name ?? 'Librería';
@@ -32,19 +50,23 @@ export default function SearchFilters({
   const drawerRef = useRef(null);
   const activeFilters = FILTER_FIELDS.filter((key) => filters?.[key]);
 
-  // While the drawer is open: focus it, lock page scroll and close on Escape.
+  // While the drawer is open: focus it, keep Tab inside, lock page scroll and close on Escape.
+  // On close the focus goes back to the button that opened it.
   useEffect(() => {
     if (!drawerOpen) return undefined;
+    const opener = document.activeElement;
     drawerRef.current?.querySelector('select, input')?.focus();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     function handleKey(event) {
       if (event.key === 'Escape') setDrawerOpen(false);
+      if (event.key === 'Tab') trapTab(event, drawerRef.current);
     }
     document.addEventListener('keydown', handleKey);
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKey);
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     };
   }, [drawerOpen]);
 

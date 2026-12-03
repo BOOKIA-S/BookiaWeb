@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -37,26 +37,33 @@ describe('Header genre menu', () => {
   it('is hidden until the button opens it, and filters by the chosen genre', async () => {
     renderHeader();
     const toggle = screen.getByRole('button', { name: 'Géneros' });
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Géneros' })).not.toBeInTheDocument();
 
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Poesía' }));
+    // A disclosure with plain buttons, not an ARIA menu (no role="menu" to break).
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    const list = await screen.findByRole('list', { name: 'Géneros' });
+    await userEvent.click(within(list).getByRole('button', { name: 'Poesía' }));
 
     expect(screen.getByTestId('location')).toHaveTextContent('/?genre=Poes%C3%ADa');
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Géneros' })).not.toBeInTheDocument();
   });
 
   it('closes on outside click and on Escape', async () => {
     renderHeader();
     const toggle = screen.getByRole('button', { name: 'Géneros' });
     await userEvent.click(toggle);
+    await screen.findByRole('list', { name: 'Géneros' });
     await userEvent.click(screen.getByTestId('location'));
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Géneros' })).not.toBeInTheDocument();
 
     await userEvent.click(toggle);
+    await screen.findByRole('list', { name: 'Géneros' });
     await userEvent.keyboard('{Escape}');
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Géneros' })).not.toBeInTheDocument();
+    // Escape gives the focus back to the button.
+    expect(toggle).toHaveFocus();
   });
 });
 
@@ -95,20 +102,21 @@ describe('Header account menu', () => {
   it('keeps profile, reservations and "Salir" inside the reader menu', async () => {
     renderHeader('/librerias', reader);
     expect(screen.queryByRole('button', { name: 'Salir' })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Cuenta de Ana' }));
-    expect(screen.getByRole('menuitem', { name: 'Mis apartados' })).toHaveAttribute(
+    await userEvent.click(screen.getByRole('button', { name: 'Hola, Ana: menú de cuenta' }));
+    const panel = screen.getByRole('navigation', { name: 'Mi cuenta' });
+    expect(within(panel).getByRole('link', { name: 'Mis apartados' })).toHaveAttribute(
       'href',
       '/mis-reservas',
     );
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Mi perfil' }));
+    await userEvent.click(within(panel).getByRole('link', { name: 'Mi perfil' }));
     expect(screen.getByTestId('location')).toHaveTextContent('/perfil');
-    expect(screen.queryByRole('menu', { name: 'Mi cuenta' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Mi cuenta' })).not.toBeInTheDocument();
   });
 
   it('signs out from the menu and goes home', async () => {
     renderHeader('/librerias', reader);
-    await userEvent.click(screen.getByRole('button', { name: 'Cuenta de Ana' }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Salir' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Hola, Ana: menú de cuenta' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Salir' }));
     expect(reader.logout).toHaveBeenCalled();
     expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/);
   });
@@ -123,9 +131,10 @@ describe('Header account menu', () => {
     expect(screen.queryByRole('link', { name: 'Favoritos' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('link', { name: 'Mi tienda' }));
     expect(screen.getByTestId('location')).toHaveTextContent('/admin');
-    await userEvent.click(screen.getByRole('button', { name: 'Cuenta de Rosa' }));
-    expect(screen.queryByRole('menuitem', { name: 'Mi perfil' })).not.toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Mi tienda' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Hola, Rosa: menú de cuenta' }));
+    const panel = screen.getByRole('navigation', { name: 'Mi cuenta' });
+    expect(within(panel).queryByRole('link', { name: 'Mi perfil' })).not.toBeInTheDocument();
+    expect(within(panel).getByRole('link', { name: 'Mi tienda' })).toBeInTheDocument();
   });
 
   it('keeps favorites for readers', () => {

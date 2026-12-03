@@ -20,10 +20,10 @@ vi.mock('../services/bookiaApi', () => ({
 
 const store = (id, name) => ({ _id: id, name, address: 'Centro', schedule: 'Lun-Dom 0:00-23:59' });
 
-function renderPage() {
+function renderPage(entry = '/libros/b1') {
   return render(
     <AuthContext.Provider value={{ isAuthenticated: false }}>
-      <MemoryRouter future={ROUTER_FUTURE} initialEntries={['/libros/b1']}>
+      <MemoryRouter future={ROUTER_FUTURE} initialEntries={[entry]}>
         <Routes>
           <Route path="libros/:id" element={<BookDetailPage />} />
         </Routes>
@@ -71,5 +71,14 @@ describe('BookDetailPage', () => {
     booksApi.getById.mockResolvedValue({ _id: 'b1', title: 'Aura', author: 'Fuentes', offers: [] });
     renderPage();
     expect(await screen.findByText('Ninguna librería lo tiene por ahora')).toBeInTheDocument();
+  });
+
+  it('goes back to the same search results it was opened from', async () => {
+    booksApi.getById.mockResolvedValue({ _id: 'b1', title: 'Aura', author: 'Fuentes', offers: [] });
+    renderPage({ pathname: '/libros/b1', state: { from: '/?q=aura&genre=Novela' } });
+    expect(await screen.findByRole('link', { name: /Volver a resultados/ })).toHaveAttribute(
+      'href',
+      '/?q=aura&genre=Novela',
+    );
   });
 });

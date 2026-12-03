@@ -1,13 +1,18 @@
 // Low-level fetch wrapper for the BOOKIA REST API.
+import { toSpanish } from './errorMessages';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
+// `message` is always Spanish (safe to show); `apiMessage` keeps the API's
+// original English text for code that needs to tell errors apart.
 export class ApiError extends Error {
-  constructor(message, status, data = null) {
+  constructor(message, status, data = null, apiMessage = message) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.data = data;
+    this.apiMessage = apiMessage;
+    this.code = data && typeof data === 'object' ? data.code : undefined;
   }
 }
 
@@ -46,14 +51,19 @@ export async function request(path, { method = 'GET', body, params, signal } = {
     response = await fetch(`${API_BASE_URL}/api${path}${buildQuery(params)}`, options);
   } catch (error) {
     if (error?.name === 'AbortError') throw error;
-    throw new ApiError('No se pudo conectar con el servidor', 0);
+    throw new ApiError(toSpanish(null, 0), 0);
   }
 
   const data = await parseBody(response);
   if (!response.ok) {
-    const message =
-      (data && typeof data === 'object' && data.message) || `Error ${response.status}`;
-    throw new ApiError(message, response.status, data);
+    const apiMessage = (data && typeof data === 'object' && data.message) || '';
+    const code = data && typeof data === 'object' ? data.code : undefined;
+    throw new ApiError(
+      toSpanish(apiMessage, response.status, code),
+      response.status,
+      data,
+      apiMessage,
+    );
   }
   return data;
 }

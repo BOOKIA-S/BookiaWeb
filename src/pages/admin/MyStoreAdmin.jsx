@@ -103,7 +103,7 @@ export default function MyStoreAdmin() {
       detail.reload();
     } catch (err) {
       fail(
-        err?.status === 409 && /feature/.test(err.message)
+        err?.status === 409 && /feature/.test(err.apiMessage)
           ? new Error('Solo puedes recomendar 5 libros a la vez. Quita una recomendación primero.')
           : err,
       );

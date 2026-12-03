@@ -28,7 +28,7 @@ export default function DeleteAccountSection() {
       navigate('/', { replace: true, state: { accountDeleted: true } });
     } catch (err) {
       setError(
-        err.status === 400 && /incorrect/i.test(err.message)
+        err.status === 400 && /incorrect/i.test(err.apiMessage)
           ? 'La contraseña no es correcta.'
           : err.message || 'No se pudo eliminar la cuenta.',
       );

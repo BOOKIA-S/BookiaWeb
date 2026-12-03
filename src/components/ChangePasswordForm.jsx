@@ -39,7 +39,7 @@ export default function ChangePasswordForm({ submitLabel = 'Cambiar contraseña'
       onChanged?.(user);
     } catch (err) {
       const text =
-        err.status === 400 && err.message === 'Current password is incorrect'
+        err.status === 400 && err.apiMessage === 'Current password is incorrect'
           ? 'La contraseña actual no es correcta.'
           : err.message || 'No se pudo cambiar la contraseña.';
       setFeedback({ type: 'error', text });

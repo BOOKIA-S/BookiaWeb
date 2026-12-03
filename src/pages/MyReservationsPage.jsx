@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import ConfirmDialog from '../components/ConfirmDialog';
 import ReservationStatusBadge from '../components/ReservationStatusBadge';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessages';
 import { useAsync } from '../hooks/useAsync';
@@ -18,6 +19,7 @@ export default function MyReservationsPage() {
   );
   const [updated, setUpdated] = useState({});
   const [cancelling, setCancelling] = useState(null);
+  const [toCancel, setToCancel] = useState(null);
   const [error, setError] = useState(null);
 
   if (status === 'loading') return <LoadingState />;
@@ -38,11 +40,21 @@ export default function MyReservationsPage() {
   const items = (reservations.data?.items ?? []).map((item) => updated[item._id] ?? item);
 
   async function cancel(reservation) {
+    setToCancel(null);
     setCancelling(reservation._id);
     setError(null);
     try {
       const result = await reservationsApi.cancel(reservation._id);
-      setUpdated((prev) => ({ ...prev, [reservation._id]: { ...reservation, ...result } }));
+      // The answer has the new status but not the book and store details (only their ids),
+      // so those stay from the list instead of turning into "Libro no disponible".
+      setUpdated((prev) => ({
+        ...prev,
+        [reservation._id]: {
+          ...reservation,
+          status: result?.status ?? 'cancelada',
+          updated_at: result?.updated_at ?? reservation.updated_at,
+        },
+      }));
     } catch (err) {
       setError(err.message || 'No se pudo cancelar la reserva.');
     } finally {
@@ -126,7 +138,7 @@ export default function MyReservationsPage() {
                 {active && (
                   <button
                     type="button"
-                    onClick={() => cancel(reservation)}
+                    onClick={() => setToCancel(reservation)}
                     disabled={cancelling === reservation._id}
                     className="btn-secondary self-start"
                   >
@@ -138,6 +150,23 @@ export default function MyReservationsPage() {
           })}
         </ul>
       )}
+      <ConfirmDialog
+        open={Boolean(toCancel)}
+        title="¿Cancelar tu apartado?"
+        confirmLabel="Sí, cancelar"
+        cancelLabel="No, lo conservo"
+        danger
+        busy={cancelling === toCancel?._id}
+        onConfirm={() => cancel(toCancel)}
+        onClose={() => setToCancel(null)}
+      >
+        {toCancel && (
+          <p>
+            «{toCancel.book?.title ?? 'El libro'}» dejará de estar apartado en{' '}
+            {toCancel.store?.name ?? 'la tienda'} y otra persona podrá llevárselo.
+          </p>
+        )}
+      </ConfirmDialog>
     </div>
   );
 }

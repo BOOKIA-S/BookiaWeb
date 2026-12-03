@@ -33,6 +33,13 @@ export function managerActions(reservation) {
   return [];
 }
 
+// Short code to tell reservations apart at the counter: last 6 characters of the id.
+export function folio(reservation) {
+  return String(reservation?._id ?? '')
+    .slice(-6)
+    .toUpperCase();
+}
+
 // Quantities a reader may pick for an offer with `stock` copies (1..min(stock, max)).
 export function quantityOptions(stock) {
   const limit = Math.min(Math.max(0, Math.floor(Number(stock)) || 0), MAX_RESERVATION_QUANTITY);

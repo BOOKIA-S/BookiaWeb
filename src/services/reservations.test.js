@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isActiveReservation, managerActions, quantityOptions } from './reservations';
+import { folio, isActiveReservation, managerActions, quantityOptions } from './reservations';
 
 describe('reservation helpers', () => {
   it('offers quantities up to the stock, capped at 5', () => {
@@ -26,5 +26,12 @@ describe('reservation helpers', () => {
       'cancelada',
     ]);
     expect(managerActions({ status: 'entregada' })).toEqual([]);
+  });
+});
+
+describe('folio', () => {
+  it('uses the last six characters of the id in capitals', () => {
+    expect(folio({ _id: '64f0aa0000000000c0ffee' })).toBe('C0FFEE');
+    expect(folio(null)).toBe('');
   });
 });

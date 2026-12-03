@@ -42,7 +42,8 @@ describe('MyReservationsPage', () => {
   it('lists reservations and lets the reader cancel an active one', async () => {
     const fetch = mockFetch((url, options) =>
       options?.method === 'PATCH'
-        ? jsonResponse({ ...RESERVATION, book: undefined, store: undefined, status: 'cancelada' })
+        ? // The API answers with ids instead of the populated book and store.
+          jsonResponse({ ...RESERVATION, book: 'b1', store: null, status: 'cancelada' })
         : jsonResponse({ items: [RESERVATION] }),
     );
     renderPage({ status: 'authenticated', isAuthenticated: true });
@@ -51,10 +52,21 @@ describe('MyReservationsPage', () => {
     expect(screen.getByText('2 ejemplares')).toBeInTheDocument();
     expect(screen.getByText('Pendiente')).toBeInTheDocument();
 
+    // It asks first; "No, lo conservo" leaves it as it was.
     await userEvent.click(screen.getByRole('button', { name: 'Cancelar reserva' }));
+    expect(screen.getByRole('alertdialog', { name: '¿Cancelar tu apartado?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'No, lo conservo' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'No, lo conservo' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar reserva' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sí, cancelar' }));
     expect(fetch.mock.calls[1][0]).toContain('/api/reservations/r1/cancel');
     expect(await screen.findByText('Cancelada')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Aura' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Librería Centro' })).toBeInTheDocument();
+    expect(screen.queryByText('Libro no disponible')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Cancelar reserva' })).not.toBeInTheDocument();
   });
 

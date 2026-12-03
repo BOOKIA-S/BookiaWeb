@@ -4,8 +4,10 @@ import { useNotice } from '../hooks/useNotice';
 import { reservationsApi, storesApi } from '../services/bookiaApi';
 import { formatDateTime, formatPrice } from '../services/format';
 import { ICONS } from './iconSet';
-import { RESERVATION_STATUS, managerActions } from '../services/reservations';
+import { RESERVATION_STATUS, folio, managerActions } from '../services/reservations';
 import Notice from './admin/Notice';
+import ConfirmDialog from './ConfirmDialog';
+import ReservationCard from './ReservationCard';
 import ReservationStatusBadge from './ReservationStatusBadge';
 import { EmptyState, ErrorState, LoadingState } from './StatusMessages';
 
@@ -15,6 +17,7 @@ export default function ReservationsManager({ showStoreFilter = false }) {
   const [status, setStatus] = useState('pendiente');
   const [storeId, setStoreId] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [toCancel, setToCancel] = useState(null);
   const { notice, success, fail, clear } = useNotice();
   const stores = useAsync(
     ({ signal }) => (showStoreFilter ? storesApi.list({ signal }) : Promise.resolve([])),
@@ -26,7 +29,14 @@ export default function ReservationsManager({ showStoreFilter = false }) {
   );
   const items = data?.items ?? [];
 
+  // Cancelling gives the copies back and cannot be undone, so it asks first.
+  function handleAction(reservation, nextStatus) {
+    if (nextStatus === 'cancelada') setToCancel(reservation);
+    else changeStatus(reservation, nextStatus);
+  }
+
   async function changeStatus(reservation, nextStatus) {
+    setToCancel(null);
     setBusyId(reservation._id);
     clear();
     try {
@@ -96,10 +106,24 @@ export default function ReservationsManager({ showStoreFilter = false }) {
         <EmptyState title="No hay apartados con este filtro" icon={ICONS.reservation} />
       )}
       {!loading && !error && items.length > 0 && (
-        <div className="card overflow-x-auto">
-          <table className="w-full min-w-[48rem] text-left text-sm">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:hidden" aria-label="Apartados">
+          {items.map((reservation) => (
+            <ReservationCard
+              key={reservation._id}
+              reservation={reservation}
+              showStore={showStoreFilter}
+              busy={busyId === reservation._id}
+              onAction={handleAction}
+            />
+          ))}
+        </ul>
+      )}
+      {!loading && !error && items.length > 0 && (
+        <div className="card hidden overflow-x-auto lg:block">
+          <table className="w-full min-w-[52rem] text-left text-sm">
             <thead className="bg-leather-50 text-xs uppercase tracking-wide text-leather-700">
               <tr>
+                <th className="px-4 py-3">Folio</th>
                 <th className="px-4 py-3">Libro</th>
                 <th className="px-4 py-3">Lector</th>
                 {showStoreFilter && <th className="px-4 py-3">Tienda</th>}
@@ -113,6 +137,7 @@ export default function ReservationsManager({ showStoreFilter = false }) {
             <tbody className="divide-y divide-leather-100">
               {items.map((reservation) => (
                 <tr key={reservation._id}>
+                  <td className="px-4 py-3 font-mono text-xs">{folio(reservation)}</td>
                   <td className="px-4 py-3 font-semibold text-ink">
                     {reservation.book?.title ?? '—'}
                   </td>
@@ -140,8 +165,8 @@ export default function ReservationsManager({ showStoreFilter = false }) {
                           key={nextStatus}
                           type="button"
                           disabled={busyId === reservation._id}
-                          onClick={() => changeStatus(reservation, nextStatus)}
-                          className={`btn px-2.5 py-1 text-xs ${
+                          onClick={() => handleAction(reservation, nextStatus)}
+                          className={`btn min-h-9 px-3 py-1.5 text-sm ${
                             nextStatus === 'cancelada'
                               ? 'border border-red-200 bg-white text-red-700 hover:bg-red-50'
                               : 'btn-secondary'
@@ -158,6 +183,23 @@ export default function ReservationsManager({ showStoreFilter = false }) {
           </table>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(toCancel)}
+        title="¿Cancelar este apartado?"
+        confirmLabel="Sí, cancelar apartado"
+        danger
+        busy={busyId === toCancel?._id}
+        onConfirm={() => changeStatus(toCancel, 'cancelada')}
+        onClose={() => setToCancel(null)}
+      >
+        {toCancel && (
+          <p>
+            Folio {folio(toCancel)}: «{toCancel.book?.title ?? 'libro'}» para{' '}
+            {toCancel.user?.name || 'el lector'}. Los ejemplares vuelven a estar disponibles y no se
+            puede deshacer.
+          </p>
+        )}
+      </ConfirmDialog>
     </section>
   );
 }

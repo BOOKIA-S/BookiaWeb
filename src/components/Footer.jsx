@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { SITE } from '../config/site';
 import { useAuth } from '../hooks/useAuth';
 
 function Column({ title, children }) {
@@ -26,6 +27,12 @@ export default function Footer() {
           <p className="mt-2 max-w-xs text-sm">
             Qué librería o papelería de Huauchinango tiene tu libro, a qué precio y cuántos quedan.
             Lo apartas aquí y lo pagas en la tienda.
+          </p>
+          <p className="mt-4 text-sm">
+            Contacto:{' '}
+            <a href={`mailto:${SITE.contactEmail}`} className={`${linkClass} break-all`}>
+              {SITE.contactEmail}
+            </a>
           </p>
         </div>
         <Column title="Explorar">

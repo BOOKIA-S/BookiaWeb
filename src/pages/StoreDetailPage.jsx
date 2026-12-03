@@ -4,6 +4,7 @@ import BackLink from '../components/BackLink';
 import OpenStatus from '../components/OpenStatus';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessages';
 import { useAsync } from '../hooks/useAsync';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { storesApi } from '../services/bookiaApi';
 import { formatPrice } from '../services/format';
 import { ICONS } from '../components/iconSet';
@@ -18,6 +19,7 @@ export default function StoreDetailPage() {
     error,
     reload,
   } = useAsync(({ signal }) => storesApi.getById(id, { signal }), [id]);
+  usePageTitle(store?.name);
 
   if (loading) return <LoadingState />;
   if (error) {

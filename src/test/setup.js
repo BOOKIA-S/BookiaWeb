@@ -25,3 +25,5 @@ window.matchMedia ??= (query) => ({
   removeEventListener() {},
   dispatchEvent: () => false,
 });
+// jsdom does not scroll; Layout scrolls to the top after each navigation.
+window.scrollTo = () => {};

@@ -67,8 +67,10 @@ export default function StoreDetailPage() {
         {offers.length === 0 ? (
           <EmptyState title="Esta librería aún no tiene libros registrados" icon={ICONS.newest} />
         ) : (
-          <div className="card overflow-x-auto">
-            <table className="w-full min-w-[32rem] text-left text-sm">
+          // `relative` keeps each row's full-size link inside the card; without it the
+          // links stretched to the page and pushed it sideways on phones.
+          <div className="card relative overflow-x-auto">
+            <table className="w-full text-left text-sm sm:min-w-[32rem]">
               <thead className="border-b border-rule text-sm text-stone-600">
                 <tr>
                   <th className="px-4 py-3">Libro</th>

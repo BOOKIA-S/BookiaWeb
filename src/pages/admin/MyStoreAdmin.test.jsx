@@ -63,6 +63,19 @@ describe('MyStoreAdmin', () => {
     expect(screen.queryByLabelText(/Establecimiento/)).not.toBeInTheDocument();
   });
 
+  it('shows the map as a short link instead of the long Google Maps URL', async () => {
+    const url = `https://www.google.com/maps/place/Huauchinango/@20.17,-98.05,15z/data=${'x'.repeat(200)}`;
+    STORE.maps_url = url;
+    try {
+      setup();
+      const link = await screen.findByRole('link', { name: 'Ver en Google Maps' });
+      expect(link).toHaveAttribute('href', url);
+      expect(screen.queryByText(url)).toBeNull();
+    } finally {
+      STORE.maps_url = '';
+    }
+  });
+
   it('adds an offer for a book the store does not sell yet, always for its own store', async () => {
     const user = userEvent.setup();
     const fetchMock = setup();

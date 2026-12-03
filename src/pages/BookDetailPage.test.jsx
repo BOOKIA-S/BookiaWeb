@@ -47,7 +47,10 @@ describe('BookDetailPage', () => {
       ],
     });
     renderPage();
+    // While it loads: a skeleton with the page's shape, not a small spinner.
+    expect(screen.getByRole('status', { name: 'Cargando el libro…' })).toBeInTheDocument();
     const section = await screen.findByRole('region', { name: 'Dónde conseguirlo' });
+    expect(document.title).toBe('Pedro Páramo · BOOKIA');
     const rows = within(section).getAllByRole('listitem');
     expect(rows.map((row) => within(row).getAllByRole('link')[0].textContent)).toEqual([
       'Escolar',

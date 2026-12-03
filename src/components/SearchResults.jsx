@@ -43,7 +43,7 @@ export default function SearchResults() {
         onClear={clearFilters}
       />
 
-      <section aria-live="polite">
+      <section aria-live="polite" className="min-h-[60vh]">
         {results.loading && (
           <div
             role="status"

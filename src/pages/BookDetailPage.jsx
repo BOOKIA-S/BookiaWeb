@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import BackLink from '../components/BackLink';
 import BookCover from '../components/BookCover';
+import BookDetailSkeleton from '../components/BookDetailSkeleton';
 import FavoriteButton from '../components/FavoriteButton';
 import OfferTable from '../components/OfferTable';
-import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessages';
+import { EmptyState, ErrorState } from '../components/StatusMessages';
 import { useAsync } from '../hooks/useAsync';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { booksApi } from '../services/bookiaApi';
 import { formatPrice, offerStock } from '../services/format';
 import { sortOffers } from '../services/offers';
@@ -48,8 +50,9 @@ export default function BookDetailPage() {
   } = useAsync(({ signal }) => booksApi.getById(id, { signal }), [id]);
   // Copies reserved from this page, subtracted locally so the rows update without a reload.
   const [reserved, setReserved] = useState({});
+  usePageTitle(book?.title);
 
-  if (loading) return <LoadingState />;
+  if (loading) return <BookDetailSkeleton />;
   if (error) {
     return error.status === 404 ? (
       <EmptyState title="Libro no encontrado" icon={ICONS.noResults}>

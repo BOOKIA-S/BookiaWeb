@@ -24,7 +24,6 @@ function renderHeader(path = '/', auth = { isAuthenticated: false, isAdmin: fals
             element={
               <>
                 <LocationProbe />
-                <input id="q" aria-label="Búsqueda de la página" />
               </>
             }
           />
@@ -62,36 +61,20 @@ describe('Header genre menu', () => {
 });
 
 describe('Header search', () => {
-  it('stays hidden until the search icon opens it, then searches and closes', async () => {
+  it('is always visible, on every page, and searches from any of them', async () => {
     renderHeader('/librerias');
-    expect(screen.queryByRole('search')).not.toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
-    const input = screen.getByLabelText('Buscar libros');
-    expect(input).toHaveFocus();
-
+    const [input] = screen.getAllByRole('searchbox', { name: 'Buscar libros' });
     await userEvent.type(input, 'Rulfo{Enter}');
     expect(screen.getByTestId('location')).toHaveTextContent('/?q=Rulfo');
-    expect(screen.queryByRole('search')).not.toBeInTheDocument();
   });
 
-  it('closes with Escape or the close button', async () => {
-    renderHeader('/favoritos');
-    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
-    await userEvent.keyboard('{Escape}');
-    expect(screen.queryByRole('search')).not.toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Cerrar búsqueda' }));
-    expect(screen.queryByRole('search')).not.toBeInTheDocument();
-  });
-
-  it('on the home page focuses the page search instead of opening a second bar', async () => {
-    Element.prototype.scrollIntoView = () => {};
-    renderHeader('/');
-    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
-    expect(screen.queryByRole('search')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Búsqueda de la página')).toHaveFocus();
+  it('shows the current query and an empty search lists the whole catalog', async () => {
+    renderHeader('/?q=Aura');
+    const [input] = screen.getAllByRole('searchbox', { name: 'Buscar libros' });
+    expect(input).toHaveValue('Aura');
+    await userEvent.clear(input);
+    await userEvent.type(input, '{Enter}');
+    expect(screen.getByTestId('location')).toHaveTextContent('/?page=1');
   });
 });
 

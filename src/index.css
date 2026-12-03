@@ -7,6 +7,25 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  /* One scale for every screen: sizes are in rem, so a larger root font makes text, cards,
+     spacing and the page width grow together on big monitors (17 px from 1280, 18 px from
+     1600, 19 px from 1900; phones and laptops keep 16 px). A reader's own browser setting
+     still wins because these are percentages. */
+  @media (min-width: 1280px) {
+    html {
+      font-size: 106.25%;
+    }
+  }
+  @media (min-width: 1600px) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+  @media (min-width: 1900px) {
+    html {
+      font-size: 118.75%;
+    }
+  }
   h1,
   h2,
   h3 {
@@ -16,6 +35,10 @@
 }
 
 @layer components {
+  /* Same width and side margins for the header, every page and the footer. */
+  .page-container {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-[0.95rem] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-leather-400 disabled:cursor-not-allowed disabled:opacity-60;
   }

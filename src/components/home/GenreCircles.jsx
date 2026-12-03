@@ -10,10 +10,10 @@ function GenreCircle({ genre, count }) {
     <li className="shrink-0 snap-start">
       <Link
         to={`/?genre=${encodeURIComponent(genre)}`}
-        className="group flex w-[84px] flex-col items-center text-center sm:w-[96px]"
+        className="group flex w-[5.25rem] flex-col items-center text-center sm:w-[6rem]"
       >
         <span
-          className="grid h-[72px] w-[72px] place-items-center rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-paper transition duration-200 group-hover:-translate-y-0.5 group-hover:ring-leather-300 motion-reduce:transition-none sm:h-[84px] sm:w-[84px]"
+          className="grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-paper transition duration-200 group-hover:-translate-y-0.5 group-hover:ring-leather-300 motion-reduce:transition-none sm:h-[5.25rem] sm:w-[5.25rem]"
           style={{ background: color }}
         >
           <Icon icon={genreIcon(genre)} className="h-8 w-8 text-[#fbf3ea] sm:h-9 sm:w-9" />
@@ -33,7 +33,7 @@ function GenreCircle({ genre, count }) {
 export default function GenreCircles({ showcase }) {
   if (!showcase?.length) return null;
   return (
-    <section id="generos" aria-labelledby="genres-title" className="scroll-mt-24">
+    <section id="generos" aria-labelledby="genres-title" className="scroll-mt-36 lg:scroll-mt-24">
       <SectionHeader id="genres-title" title="Explora por género" icon={ICONS.genres} />
       <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-5 sm:overflow-visible sm:px-0">
         {showcase.map((item) => (

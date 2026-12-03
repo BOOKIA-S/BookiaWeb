@@ -5,7 +5,7 @@ import { SITE } from '../config/site';
 
 function Block({ id, title, children }) {
   return (
-    <section id={id} className="scroll-mt-24 border-t border-rule pt-6">
+    <section id={id} className="scroll-mt-36 lg:scroll-mt-24 border-t border-rule pt-6">
       <h2 className="font-serif text-2xl font-semibold text-ink">{title}</h2>
       <div className="mt-3 space-y-3 leading-relaxed text-stone-700">{children}</div>
     </section>

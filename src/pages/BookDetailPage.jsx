@@ -110,7 +110,11 @@ export default function BookDetailPage() {
             <FavoriteButton bookId={book._id} />
           </div>
 
-          <section id="donde" aria-labelledby="donde-title" className="mt-8 scroll-mt-24">
+          <section
+            id="donde"
+            aria-labelledby="donde-title"
+            className="mt-8 scroll-mt-36 lg:scroll-mt-24"
+          >
             <h2 id="donde-title" className="section-title mb-1">
               Dónde conseguirlo
             </h2>

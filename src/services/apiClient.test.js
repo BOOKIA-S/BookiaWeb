@@ -50,17 +50,36 @@ describe('request', () => {
     await expect(request('/x')).resolves.toBe('plain');
   });
 
-  it('throws ApiError with the server message', async () => {
-    mockFetch(() => jsonResponse({ message: 'No autorizado' }, 401));
+  it('throws ApiError with a Spanish message and keeps the original text', async () => {
+    mockFetch(() => jsonResponse({ message: 'Invalid or expired session' }, 401));
     const error = await request('/auth/me').catch((e) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect(error.status).toBe(401);
-    expect(error.message).toBe('No autorizado');
+    expect(error.message).toBe('Tu sesión expiró. Inicia sesión de nuevo.');
+    expect(error.apiMessage).toBe('Invalid or expired session');
+  });
+
+  it('translates the login rate limit and exposes the error code', async () => {
+    mockFetch(() =>
+      jsonResponse({ message: 'Too many login attempts, please try again later' }, 429),
+    );
+    const limited = await request('/auth/login').catch((e) => e);
+    expect(limited.message).toMatch(/^Demasiados intentos/);
+
+    mockFetch(() =>
+      jsonResponse({ message: 'Password change', code: 'PASSWORD_CHANGE_REQUIRED' }, 403),
+    );
+    const forced = await request('/offers').catch((e) => e);
+    expect(forced.code).toBe('PASSWORD_CHANGE_REQUIRED');
+    expect(forced.message).toBe('Primero cambia tu contraseña.');
   });
 
   it('falls back to a generic message when the body has none', async () => {
     mockFetch(() => ({ ok: false, status: 500, text: () => Promise.resolve('boom') }));
-    await expect(request('/x')).rejects.toMatchObject({ status: 500, message: 'Error 500' });
+    await expect(request('/x')).rejects.toMatchObject({
+      status: 500,
+      message: 'Algo falló en el servidor. Intenta de nuevo en un momento.',
+    });
   });
 
   it('wraps network failures', async () => {
@@ -68,7 +87,11 @@ describe('request', () => {
       'fetch',
       vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))),
     );
-    await expect(request('/x')).rejects.toMatchObject({ status: 0, name: 'ApiError' });
+    await expect(request('/x')).rejects.toMatchObject({
+      status: 0,
+      name: 'ApiError',
+      message: 'No se pudo conectar con el servidor. Revisa tu conexión.',
+    });
   });
 
   it('rethrows aborts untouched', async () => {

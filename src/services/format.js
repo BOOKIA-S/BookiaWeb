@@ -103,6 +103,16 @@ export function parseStock(input) {
   return { value: n };
 }
 
+// Validates an edited offer price; same shape as parseStock.
+export function parsePrice(input) {
+  const text = String(input ?? '').trim();
+  if (text === '') return { error: 'Indica el precio.' };
+  const n = Number(text);
+  if (!Number.isFinite(n)) return { error: 'El precio debe ser un número.' };
+  if (n < 0) return { error: 'El precio no puede ser negativo.' };
+  return { value: n };
+}
+
 // Lowest price among offers with stock, falling back to any offer.
 export function lowestPrice(book) {
   if (book?.min_price !== undefined && book?.min_price !== null) return book.min_price;

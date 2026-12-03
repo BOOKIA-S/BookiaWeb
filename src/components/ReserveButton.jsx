@@ -8,7 +8,7 @@ import { ICONS } from './iconSet';
 
 function reserveErrorText(err) {
   if (err?.status === 409) return 'Ya no quedan suficientes ejemplares en esta tienda.';
-  if (err?.status === 400 && /active reservations/.test(err.message)) {
+  if (err?.status === 400 && /active reservations/.test(err.apiMessage)) {
     return 'Ya tienes 10 reservas activas. Recoge o cancela alguna para reservar otra.';
   }
   return err?.message || 'No se pudo reservar.';

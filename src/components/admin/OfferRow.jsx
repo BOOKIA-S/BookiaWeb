@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatPrice, parseStock } from '../../services/format';
+import { formatPrice, parsePrice, parseStock } from '../../services/format';
 import AvailabilityBadge from '../AvailabilityBadge';
 
 // One offer row with inline editing of price, stock and the librero's recommendation.
@@ -9,16 +9,20 @@ export default function OfferRow({ offer, label, onSave, onDelete }) {
   const [price, setPrice] = useState(String(offer.price));
   const [stock, setStock] = useState(String(offer.stock ?? 0));
   const [stockError, setStockError] = useState('');
+  const [priceError, setPriceError] = useState('');
   const [note, setNote] = useState(offer.featured_note ?? '');
 
   async function handleSave() {
+    const parsedPrice = parsePrice(price);
     const parsed = parseStock(stock);
-    if (parsed.error) {
-      setStockError(parsed.error);
-      return;
-    }
-    setStockError('');
-    await onSave(offer, { price: Number(price), stock: parsed.value, featured_note: note.trim() });
+    setPriceError(parsedPrice.error ?? '');
+    setStockError(parsed.error ?? '');
+    if (parsedPrice.error || parsed.error) return;
+    await onSave(offer, {
+      price: parsedPrice.value,
+      stock: parsed.value,
+      featured_note: note.trim(),
+    });
     setEditing(false);
   }
 
@@ -27,6 +31,7 @@ export default function OfferRow({ offer, label, onSave, onDelete }) {
     setStock(String(offer.stock ?? 0));
     setNote(offer.featured_note ?? '');
     setStockError('');
+    setPriceError('');
     setEditing(false);
   }
 
@@ -56,15 +61,23 @@ export default function OfferRow({ offer, label, onSave, onDelete }) {
       </td>
       <td className="px-4 py-3">
         {editing ? (
-          <input
-            type="number"
-            min="0"
-            step="any"
-            aria-label="Precio"
-            className="input w-28"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-          />
+          <div>
+            <input
+              type="number"
+              min="0"
+              step="any"
+              aria-label="Precio"
+              aria-invalid={Boolean(priceError)}
+              className="input w-28"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+            />
+            {priceError && (
+              <p role="alert" className="mt-1 text-xs text-red-700">
+                {priceError}
+              </p>
+            )}
+          </div>
         ) : (
           formatPrice(offer.price)
         )}

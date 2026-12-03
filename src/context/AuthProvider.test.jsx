@@ -71,12 +71,14 @@ describe('AuthProvider / useAuth', () => {
   it('propagates login errors and stays anonymous', async () => {
     mockFetch((url) =>
       url.endsWith('/auth/login')
-        ? jsonResponse({ message: 'Credenciales inválidas' }, 401)
+        ? jsonResponse({ message: 'Invalid email or password' }, 401)
         : jsonResponse({ message: 'No' }, 401),
     );
     const { result } = renderHook(() => useAuth(), { wrapper });
     await waitFor(() => expect(result.current.status).toBe('anonymous'));
-    await expect(result.current.login('x@y.mx', 'bad')).rejects.toThrow('Credenciales inválidas');
+    await expect(result.current.login('x@y.mx', 'bad')).rejects.toThrow(
+      'Correo o contraseña incorrectos.',
+    );
     expect(result.current.isAuthenticated).toBe(false);
   });
 });

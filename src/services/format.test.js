@@ -9,6 +9,7 @@ import {
   formatStores,
   lowestPrice,
   offerStock,
+  parsePrice,
   parseStock,
   stockLevel,
   totalStock,
@@ -119,5 +120,14 @@ describe('format helpers', () => {
     expect(parseStock('1.5').error).toBe('Las existencias deben ser un número entero.');
     expect(parseStock('abc').error).toBe('Las existencias deben ser un número entero.');
     expect(parseStock('-2').error).toBe('Las existencias no pueden ser negativas.');
+  });
+
+  it('validates price input', () => {
+    expect(parsePrice('120')).toEqual({ value: 120 });
+    expect(parsePrice(' 0 ')).toEqual({ value: 0 });
+    expect(parsePrice('89.5')).toEqual({ value: 89.5 });
+    expect(parsePrice('').error).toBe('Indica el precio.');
+    expect(parsePrice('abc').error).toBe('El precio debe ser un número.');
+    expect(parsePrice('-1').error).toBe('El precio no puede ser negativo.');
   });
 });

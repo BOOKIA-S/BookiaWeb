@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import Pending from '../components/Pending';
+import SampleDataNote from '../components/SampleDataNote';
 import { SITE } from '../config/site';
 
 // Aviso de privacidad integral (LFPDPPP, DOF 20 mar 2025). Text from the team's draft;
-// responsible, address and contact come from VITE_* and show as pending marks until set.
+// legal data comes from config/site.js (sample values by default, or VITE_*).
 
 const DATA = [
   ['Nombre y correo electrónico', 'Al crear tu cuenta', 'Identificarte e iniciar sesión'],
@@ -56,7 +57,15 @@ export default function PrivacyPage() {
   const email = (
     <Pending value={contactEmail} label="correo de privacidad" href={`mailto:${contactEmail}`} />
   );
-  const incomplete = !contactEmail || !legalAddress || !dataController;
+  const incomplete = [
+    contactEmail,
+    legalAddress,
+    dataController,
+    SITE.hostingProviders,
+    SITE.responseTime,
+    SITE.minimumAge,
+    SITE.updatedAt,
+  ].some((value) => !value);
 
   return (
     <article className="mx-auto max-w-3xl space-y-8">
@@ -74,6 +83,7 @@ export default function PrivacyPage() {
             Este aviso todavía tiene datos marcados como pendientes que el equipo debe completar.
           </p>
         )}
+        <SampleDataNote className="mt-3" />
       </header>
 
       <Section n={1} title="Quién es responsable de tus datos">
@@ -138,8 +148,11 @@ export default function PrivacyPage() {
         <p>
           <strong>Proveedores de infraestructura</strong> que alojan el servicio por cuenta de
           BOOKIA y no usan los datos para fines propios:{' '}
-          <Pending value="" label="lista de proveedores de alojamiento y base de datos" />. Las
-          notificaciones de la app móvil usan Google Firebase.
+          <Pending
+            value={SITE.hostingProviders}
+            label="lista de proveedores de alojamiento y base de datos"
+          />
+          . Las notificaciones de la app móvil usan Google Firebase.
         </p>
         <p>
           No hacemos otras transferencias. Si en el futuro fueran necesarias, actualizaremos este
@@ -162,7 +175,7 @@ export default function PrivacyPage() {
           momento tu cuenta, tus favoritos, tus avisos y tus apartados. Para todo lo demás, escribe
           a {email} desde el correo de tu cuenta indicando qué derecho quieres ejercer. Es gratuito
           y te responderemos en un plazo máximo de{' '}
-          <Pending value="" label="plazo de respuesta según la ley vigente" />.
+          <Pending value={SITE.responseTime} label="plazo de respuesta según la ley vigente" />.
         </p>
         <p>
           Si consideras que no atendimos tu solicitud, puedes acudir a la autoridad de protección de
@@ -181,8 +194,9 @@ export default function PrivacyPage() {
 
       <Section n={7} title="Menores de edad">
         <p>
-          BOOKIA está pensado para personas de <Pending value="" label="edad mínima" /> años o más.
-          Si eres menor, crea tu cuenta con permiso de tu madre, padre o tutor.
+          BOOKIA está pensado para personas de{' '}
+          <Pending value={SITE.minimumAge} label="edad mínima" /> años o más. Si eres menor, crea tu
+          cuenta con permiso de tu madre, padre o tutor.
         </p>
       </Section>
 
@@ -192,7 +206,7 @@ export default function PrivacyPage() {
           el cambio afecta a cómo usamos tus datos, te avisaremos al iniciar sesión.
         </p>
         <p className="text-sm text-stone-500">
-          Última actualización: <Pending value="" label="fecha de publicación" />
+          Última actualización: <Pending value={SITE.updatedAt} label="fecha de publicación" />
         </p>
       </Section>
     </article>

@@ -8,10 +8,11 @@ import NotFoundPage from './NotFoundPage';
 const wrap = (ui) => render(<MemoryRouter future={ROUTER_FUTURE}>{ui}</MemoryRouter>);
 
 describe('AboutPage', () => {
-  it('marks the contact email as pending instead of inventing one', () => {
+  it('shows the sample contact email and says it is fictitious', () => {
     wrap(<AboutPage />);
     expect(screen.getByRole('heading', { level: 1, name: 'Sobre BOOKIA' })).toBeInTheDocument();
-    expect(screen.getAllByText('[Pendiente: correo de contacto]').length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: 'privacidad@bookia.local' }).length).toBe(2);
+    expect(screen.getByRole('note')).toHaveTextContent('datos de ejemplo');
   });
 });
 

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Pending from '../components/Pending';
+import SampleDataNote from '../components/SampleDataNote';
 import { SITE } from '../config/site';
 
 function Block({ id, title, children }) {
@@ -59,6 +60,7 @@ export default function AboutPage() {
           Para dudas, correcciones de precios o para ejercer tus derechos sobre tus datos, escribe a{' '}
           <Pending value={email} label="correo de contacto" href={`mailto:${email}`} />.
         </p>
+        <SampleDataNote />
       </Block>
 
       <p>

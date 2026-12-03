@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import BackLink from '../components/BackLink';
 import BookCover from '../components/BookCover';
@@ -11,13 +11,28 @@ import { formatPrice, offerStock } from '../services/format';
 import { sortOffers } from '../services/offers';
 import { ICONS } from '../components/iconSet';
 
+// True while the element with `id` is on screen (needs IntersectionObserver).
+function useInView(id, enabled) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const target = document.getElementById(id);
+    if (!enabled || !target || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [id, enabled]);
+  return visible;
+}
+
 function metaLine(book) {
   return [book.publisher, book.edition, book.isbn && `ISBN ${book.isbn}`].filter(Boolean);
 }
 
 // Phone-only bar above the bottom navigation: best price and a jump to the store list.
+// It hides while the store list is on screen, where each store already has its button.
 function MobileReserveBar({ offer }) {
-  if (!offer) return null;
+  const listVisible = useInView('donde', Boolean(offer));
+  if (!offer || listVisible) return null;
   function jump() {
     const list = document.getElementById('donde');
     list?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -73,8 +88,8 @@ export default function BookDetailPage() {
   }
 
   return (
-    <div className="space-y-6 pb-16 md:pb-0">
-      <BackLink to="/">Volver a la búsqueda</BackLink>
+    <div className="space-y-6 pb-28 md:pb-0">
+      <BackLink fromBook />
       <div className="grid gap-8 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-12">
         <aside className="flex gap-5 md:sticky md:top-20 md:block md:self-start">
           <BookCover

@@ -23,6 +23,26 @@ function renderFilters(props = {}) {
 }
 
 describe('SearchFilters', () => {
+  it('keeps Tab inside the open drawer and gives focus back to "Filtros" on close', async () => {
+    const { user } = renderFilters();
+    const opener = screen.getByRole('button', { name: /Filtros/ });
+    await user.click(opener);
+    const dialog = screen.getByRole('dialog', { name: 'Filtros' });
+    expect(screen.getByLabelText('Género')).toHaveFocus();
+
+    // Tab many times: the focus never leaves the drawer.
+    for (let i = 0; i < 12; i += 1) {
+      await user.tab();
+      expect(dialog).toContainElement(document.activeElement);
+    }
+    await user.tab({ shift: true });
+    expect(dialog).toContainElement(document.activeElement);
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+  });
+
   it('keeps filters hidden until the Filtros button opens the drawer', async () => {
     const { user } = renderFilters();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { countAvailableStores, formatPrice, lowestPrice, totalStock } from '../services/format';
 import BookCover from './BookCover';
 import StockDot from './StockDot';
@@ -7,9 +7,12 @@ import StockDot from './StockDot';
 export default function BookCard({ book, eager = false }) {
   const price = lowestPrice(book);
   const total = totalStock(book);
+  // The book page uses it for "Volver a resultados" with the same search and filters.
+  const { pathname, search } = useLocation();
   return (
     <Link
       to={`/libros/${book._id}`}
+      state={{ from: pathname + search }}
       className="group flex h-full flex-col rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-leather-500"
     >
       <BookCover

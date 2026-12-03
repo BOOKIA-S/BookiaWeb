@@ -53,11 +53,7 @@ export default function PicksShelf({ picks, top, loading }) {
         label={title}
         renderHeader={(controls) => (
           <div className="mb-3 flex items-end justify-between gap-3">
-            <h2
-              id="picks-title"
-              className="flex items-center gap-2 font-serif text-xl font-semibold text-ink sm:text-2xl"
-            >
-              <Icon icon={ICONS.librarianNote} className="h-5 w-5 text-leather-700" />
+            <h2 id="picks-title" className="font-serif text-xl font-semibold text-ink sm:text-2xl">
               {title}
             </h2>
             {controls}

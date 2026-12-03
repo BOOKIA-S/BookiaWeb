@@ -1,6 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Icon } from '../../components/icons';
-import { ICONS } from '../../components/iconSet';
 import { ErrorState, LoadingState } from '../../components/StatusMessages';
 import { useAsync } from '../../hooks/useAsync';
 import { useAuth } from '../../hooks/useAuth';
@@ -9,19 +7,19 @@ import { timeLeft } from '../../services/homeSections';
 import { ownerSummary, urgentReservations } from '../../services/panelSummary';
 import { RESERVATION_STATUS } from '../../services/reservations';
 
-function Stat({ to, icon, value, label, tone = 'text-ink' }) {
+// One figure of the day: a big number in Literata over its label, separated by rules
+// (no icon bubbles or tinted cards).
+function Stat({ to, value, label, tone = 'text-ink' }) {
   return (
-    <li>
-      <Link
-        to={to}
-        className="flex h-full items-center gap-3 rounded-md border border-rule bg-kraft/60 p-4 transition hover:border-leather-300 hover:bg-kraft"
-      >
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper text-leather-700">
-          <Icon icon={icon} className="h-[22px] w-[22px]" />
+    <li className="border-b border-rule py-3 lg:border-b-0 lg:border-l lg:px-5 lg:first:border-l-0 lg:first:pl-0">
+      <Link to={to} className="group block">
+        <span
+          className={`block font-serif text-[2.5rem] font-semibold leading-none tabular-nums ${tone}`}
+        >
+          {value}
         </span>
-        <span className="min-w-0">
-          <span className={`price block text-2xl font-semibold ${tone}`}>{value}</span>
-          <span className="block text-sm text-stone-600">{label}</span>
+        <span className="mt-1 block text-sm text-stone-600 group-hover:text-leather-700 group-hover:underline">
+          {label}
         </span>
       </Link>
     </li>
@@ -34,9 +32,8 @@ function Urgent({ reservations }) {
     <section aria-labelledby="urgent-title" className="space-y-3">
       <h2
         id="urgent-title"
-        className="flex items-center gap-2 border-b-[3px] border-double border-rule pb-2 font-serif text-xl font-semibold text-ink"
+        className="border-b-[3px] border-double border-rule pb-2 font-serif text-xl font-semibold text-ink"
       >
-        <Icon icon={ICONS.reservation} className="h-5 w-5 text-leather-700" />
         Por atender
       </h2>
       {urgent.length === 0 ? (
@@ -114,29 +111,21 @@ function OwnerSummary({ storeId }) {
       <p className="text-stone-600">
         Así va <strong className="text-ink">{data.store?.name}</strong> hoy.
       </p>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-0">
         <Stat
           to="../reservas"
-          icon={ICONS.reservation}
           value={numbers.pending}
           label={numbers.pending === 1 ? 'apartado por confirmar' : 'apartados por confirmar'}
           tone={numbers.pending ? 'text-amber-800' : 'text-ink'}
         />
-        <Stat
-          to="../reservas"
-          icon={ICONS.ready}
-          value={numbers.confirmed}
-          label="listos para entregar"
-        />
+        <Stat to="../reservas" value={numbers.confirmed} label="listos para entregar" />
         <Stat
           to="../mi-tienda"
-          icon={ICONS.stock}
           value={numbers.offers}
           label={`libros en tu tienda · ${numbers.soldOut} agotados`}
         />
         <Stat
           to="../mi-tienda"
-          icon={ICONS.librarianNote}
           value={`${numbers.featured}/5`}
           label={
             numbers.featuredLeft
@@ -157,22 +146,16 @@ function AdminSummary() {
   const pending = data.reservations.filter((r) => r.status === 'pendiente').length;
   return (
     <div className="space-y-8">
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-0">
         <Stat
           to="../reservas"
-          icon={ICONS.reservation}
           value={pending}
           label="apartados por confirmar"
           tone={pending ? 'text-amber-800' : 'text-ink'}
         />
-        <Stat to="../libros" icon={ICONS.newest} value={data.books} label="libros en el catálogo" />
-        <Stat
-          to="../establecimientos"
-          icon={ICONS.store}
-          value={data.stores}
-          label="librerías registradas"
-        />
-        <Stat to="../duenos" icon={ICONS.owners} value={data.owners} label="dueños de tienda" />
+        <Stat to="../libros" value={data.books} label="libros en el catálogo" />
+        <Stat to="../establecimientos" value={data.stores} label="librerías registradas" />
+        <Stat to="../duenos" value={data.owners} label="dueños de tienda" />
       </ul>
       <Urgent reservations={data.reservations} />
     </div>

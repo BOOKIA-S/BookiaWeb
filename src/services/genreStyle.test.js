@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { coverColors, genreColor, genreTones, KNOWN_GENRES, shade } from './genreStyle';
+import {
+  COVER_INK,
+  COVER_LAYOUTS,
+  COVER_PAPER,
+  coverColors,
+  coverLayout,
+  genreColor,
+  genreTones,
+  KNOWN_GENRES,
+  shade,
+} from './genreStyle';
 
 function luminance(hex) {
   const n = Number.parseInt(hex.slice(1), 16);
@@ -43,5 +53,27 @@ describe('genre cover colors', () => {
   it('shades toward black', () => {
     expect(shade('#ffffff', 0.5)).toBe('#808080');
     expect(shade('#a8442a', 0)).toBe('#a8442a');
+  });
+});
+
+describe('cover layouts', () => {
+  const titles = ['Aura', 'Rayuela', 'Pedro Páramo', 'Balún Canán', 'Santa', 'Nada', 'Ensayo'];
+
+  it('is stable for a book and uses several compositions across a shelf', () => {
+    const book = { title: 'Aura', author: 'Carlos Fuentes' };
+    expect(coverLayout(book)).toBe(coverLayout({ ...book }));
+    const used = new Set(titles.map((title) => coverLayout({ title, author: 'X' })));
+    expect(used.size).toBeGreaterThanOrEqual(3);
+    used.forEach((layout) => expect(COVER_LAYOUTS).toContain(layout));
+    expect(COVER_LAYOUTS).toContain(coverLayout(null));
+  });
+
+  it('keeps the paper band readable: ink title and genre color label at 4.5:1', () => {
+    expect(contrast(COVER_PAPER, COVER_INK)).toBeGreaterThanOrEqual(4.5);
+    for (const genre of KNOWN_GENRES) {
+      const { tones, text } = genreTones(genre);
+      const label = text === COVER_INK ? [COVER_INK] : tones;
+      label.forEach((tone) => expect(contrast(tone, COVER_PAPER)).toBeGreaterThanOrEqual(4.5));
+    }
   });
 });

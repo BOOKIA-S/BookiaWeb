@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import BookCard from '../BookCard';
 import Carousel, { CarouselItem } from './Carousel';
-import { Icon } from '../icons';
 
 export function CoverSkeleton() {
   return (
@@ -13,13 +12,16 @@ export function CoverSkeleton() {
   );
 }
 
+// A row with fewer books than this looks like an error, so it is hidden.
+export const MIN_ROW_BOOKS = 4;
+
 // Section header: serif title with a double rule, optional note, "Ver todos" link and arrows.
-export function SectionHeader({ id, title, note, href, icon, children }) {
+// No icon before the title: the type carries it, like the rest of the editorial pages.
+export function SectionHeader({ id, title, note, href, children }) {
   return (
     <div className="mb-4 flex items-end justify-between gap-4 border-b-[3px] border-double border-rule pb-2">
       <div className="min-w-0">
-        <h2 id={id} className="flex items-center gap-2 font-serif text-2xl font-semibold text-ink">
-          {icon && <Icon icon={icon} className="h-[22px] w-[22px] text-leather-700" />}
+        <h2 id={id} className="font-serif text-2xl font-semibold text-ink">
           {title}
         </h2>
         {note && <p className="mt-0.5 text-sm text-stone-600">{note}</p>}
@@ -36,7 +38,7 @@ export function SectionHeader({ id, title, note, href, icon, children }) {
   );
 }
 
-// A home section: a titled carousel of books. Hidden when it ends up empty.
+// A home section: a titled carousel of books. Hidden when it has fewer than 4 books.
 export default function BookRow({
   id,
   title,
@@ -44,11 +46,10 @@ export default function BookRow({
   href,
   books,
   loading,
-  icon,
   compact = false,
   ranked = false,
 }) {
-  if (!loading && (!books || books.length === 0)) return null;
+  if (!loading && (books?.length ?? 0) < MIN_ROW_BOOKS) return null;
   const headingId = `${id}-title`;
   return (
     <section
@@ -63,7 +64,7 @@ export default function BookRow({
           compact ? (
             <div className="mb-3 flex justify-end">{controls}</div>
           ) : (
-            <SectionHeader id={headingId} title={title} note={note} href={href} icon={icon}>
+            <SectionHeader id={headingId} title={title} note={note} href={href}>
               {controls}
             </SectionHeader>
           )
@@ -78,7 +79,7 @@ export default function BookRow({
           : books.map((book, index) => (
               <CarouselItem key={book._id}>
                 {ranked && (
-                  <p className="mb-1 font-serif text-3xl font-semibold leading-none text-leather-300">
+                  <p className="mb-1 font-serif text-4xl font-semibold italic leading-none text-leather-700">
                     <span className="sr-only">Número </span>
                     {index + 1}
                   </p>

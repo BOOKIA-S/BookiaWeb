@@ -67,12 +67,7 @@ export default function StoreShelves({ stores }) {
 
   return (
     <section id="librerias" aria-labelledby="stores-title" className="scroll-mt-36 lg:scroll-mt-24">
-      <SectionHeader
-        id="stores-title"
-        title="Qué hay en cada librería"
-        href="/librerias"
-        icon={ICONS.store}
-      />
+      <SectionHeader id="stores-title" title="Qué hay en cada librería" href="/librerias" />
       <div
         role="tablist"
         aria-label="Librerías"

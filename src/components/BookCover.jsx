@@ -1,37 +1,103 @@
 import { useState } from 'react';
 import { useCover } from '../hooks/useCover';
 import { coverUrl } from '../services/covers';
-import { coverColors } from '../services/genreStyle';
+import { COVER_INK, COVER_PAPER, coverColors, coverLayout } from '../services/genreStyle';
 
 // Real covers outside this width/height range (atlases, dictionaries) are shown whole
 // instead of cropped, so the crop never eats the title.
 const MIN_RATIO = 0.55;
 const MAX_RATIO = 0.78;
 
-// CSS cover drawn from the book data: genre color, title in Literata, author in small caps.
+const SPINE = 'linear-gradient(90deg, rgb(0 0 0 / 0.22), transparent 7%)';
+const GENRE_CLASS =
+  'truncate font-sans text-[max(8px,6.5cqw)] font-semibold uppercase tracking-[0.14em] opacity-80';
+const TITLE_CLASS = 'line-clamp-4 font-serif font-semibold leading-[1.12]';
+const AUTHOR_CLASS = 'truncate font-sans text-[max(8px,7cqw)] lowercase [font-variant:small-caps]';
+
+// Classic pocket book: double rules, genre, title, author at the foot.
+function RulesCover({ book, showGenre }) {
+  return (
+    <>
+      <div className="border-y-[3px] border-double border-current opacity-60" />
+      {showGenre && book?.genre && <p className={`mt-[3cqw] ${GENRE_CLASS}`}>{book.genre}</p>}
+      <p className={`mt-[7cqw] text-[max(10px,10.5cqw)] ${TITLE_CLASS}`}>{book?.title}</p>
+      <p className={`mt-auto opacity-90 ${AUTHOR_CLASS}`}>{book?.author}</p>
+    </>
+  );
+}
+
+// Big centered title between two thin rules, author above.
+function FrameCover({ book, showGenre }) {
+  return (
+    <div
+      className="flex h-full flex-col items-center border p-[5cqw] text-center"
+      style={{ borderColor: 'color-mix(in srgb, currentColor 50%, transparent)' }}
+    >
+      <p className={`opacity-90 ${AUTHOR_CLASS}`}>{book?.author}</p>
+      <div className="my-auto w-full">
+        <div className="mx-auto mb-[4cqw] h-px w-1/3 bg-current opacity-60" />
+        <p className={`text-[max(10px,12cqw)] ${TITLE_CLASS}`}>{book?.title}</p>
+        <div className="mx-auto mt-[4cqw] h-px w-1/3 bg-current opacity-60" />
+      </div>
+      {showGenre && book?.genre && <p className={GENRE_CLASS}>{book.genre}</p>}
+    </div>
+  );
+}
+
+// Only type: author in small caps on top, title in italics low on the cover.
+function TypeCover({ book, showGenre }) {
+  return (
+    <>
+      <p className={`opacity-90 ${AUTHOR_CLASS}`}>{book?.author}</p>
+      {showGenre && book?.genre && <p className={`mt-[2cqw] ${GENRE_CLASS}`}>{book.genre}</p>}
+      <p className={`mt-auto text-[max(10px,13cqw)] italic ${TITLE_CLASS}`}>{book?.title}</p>
+    </>
+  );
+}
+
+// CSS cover drawn from the book data: genre color, title in Literata, author in small caps,
+// in one of four compositions so a shelf of them does not look like placeholders.
 export function GeneratedCover({ book, showGenre = true }) {
   const { background, color } = coverColors(book);
+  const layout = coverLayout(book);
+
+  if (layout === 'band') {
+    // Paper cover with a band of the genre color in the lower third.
+    return (
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 flex flex-col overflow-hidden"
+        style={{ background: `${SPINE}, ${COVER_PAPER}`, color: COVER_INK }}
+      >
+        <div className="flex-1 p-[8cqw]">
+          {showGenre && book?.genre && (
+            <p
+              className={GENRE_CLASS}
+              style={{ color: color === COVER_INK ? COVER_INK : background }}
+            >
+              {book.genre}
+            </p>
+          )}
+          <p className={`mt-[4cqw] text-[max(10px,11cqw)] ${TITLE_CLASS}`}>{book?.title}</p>
+        </div>
+        <div
+          className="flex h-[36%] items-end p-[8cqw]"
+          style={{ background: `${SPINE}, ${background}`, color }}
+        >
+          <p className={AUTHOR_CLASS}>{book?.author}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const Layout = { frame: FrameCover, type: TypeCover }[layout] ?? RulesCover;
   return (
     <div
       aria-hidden="true"
       className="absolute inset-0 flex flex-col overflow-hidden p-[8cqw]"
-      style={{
-        background: `linear-gradient(90deg, rgb(0 0 0 / 0.22), transparent 7%), ${background}`,
-        color,
-      }}
+      style={{ background: `${SPINE}, ${background}`, color }}
     >
-      <div className="border-y-[3px] border-double border-current opacity-60" />
-      {showGenre && book?.genre && (
-        <p className="mt-[3cqw] truncate font-sans text-[max(8px,6.5cqw)] font-semibold uppercase tracking-[0.14em] opacity-80">
-          {book.genre}
-        </p>
-      )}
-      <p className="mt-[7cqw] line-clamp-4 font-serif text-[max(10px,10.5cqw)] font-semibold leading-[1.12]">
-        {book?.title}
-      </p>
-      <p className="mt-auto truncate font-sans text-[max(8px,7cqw)] lowercase opacity-90 [font-variant:small-caps]">
-        {book?.author}
-      </p>
+      <Layout book={book} showGenre={showGenre} />
     </div>
   );
 }

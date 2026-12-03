@@ -27,11 +27,7 @@ export function ErrorState({ error, onRetry }) {
 export function EmptyState({ title, icon, children }) {
   return (
     <div className="mx-auto max-w-md py-12 text-center">
-      {icon && (
-        <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-kraft text-leather-700">
-          <Icon icon={icon} className="h-7 w-7" />
-        </span>
-      )}
+      {icon && <Icon icon={icon} className="mx-auto mb-3 h-8 w-8 text-leather-600" />}
       <p className="font-serif text-xl font-semibold text-ink">{title}</p>
       {children && <div className="mt-2 text-stone-600">{children}</div>}
     </div>

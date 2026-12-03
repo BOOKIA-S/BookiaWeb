@@ -55,6 +55,21 @@ const books = [
   },
 ];
 
+// Rows with fewer than 4 books are hidden, so the storefront gets a few more in stock.
+const more = (genre, titles, stock, price) =>
+  titles.map((title, index) => ({
+    _id: `${genre}-${index}`,
+    title,
+    author: 'Autor',
+    genre,
+    offers: [offer(stock, price)],
+    total_stock: stock,
+    min_price: price,
+  }));
+const novels = more('Novela', ['Balún Canán', 'Nada', 'Pedro Páramo', 'Santa'], 1, 99);
+const schoolBooks = more('Texto escolar', ['Aritmética', 'Geografía', 'Historia'], 3, 250);
+const catalog = [...books, ...novels, ...schoolBooks];
+
 function Where() {
   const location = useLocation();
   return <output data-testid="where">{location.search}</output>;
@@ -87,9 +102,10 @@ beforeEach(() => {
   storesApi.list.mockResolvedValue([{ _id: 's1', name: 'Librería Azalea', address: 'Juárez 112' }]);
   booksApi.search.mockImplementation((params) => {
     if (params.genre)
-      return Promise.resolve({ items: books.filter((b) => b.genre === params.genre), total: 1 });
-    if (params.max_price) return Promise.resolve({ items: [books[1], books[2]], total: 2 });
-    return Promise.resolve({ items: books, total: books.length, page: 1, limit: 100 });
+      return Promise.resolve({ items: catalog.filter((b) => b.genre === params.genre), total: 4 });
+    if (params.max_price) return Promise.resolve({ items: [books[1], books[2], ...novels] });
+    if (params.q) return Promise.resolve({ items: books, total: books.length, page: 1 });
+    return Promise.resolve({ items: catalog, total: catalog.length, page: 1, limit: 100 });
   });
 });
 
@@ -122,9 +138,9 @@ describe('HomePage landing', () => {
     expect(nav.querySelectorAll('svg')).toHaveLength(6);
   });
 
-  it('shows genre circles and the browsable sections with in-stock books only', async () => {
+  it('shows the genre index and the browsable sections with in-stock books only', async () => {
     renderHome();
-    const genreLink = await screen.findByRole('link', { name: /Novela 2 libros/ });
+    const genreLink = await screen.findByRole('link', { name: /Novela 6 libros/ });
     expect(genreLink).toHaveAttribute('href', '/?genre=Novela');
 
     const school = await screen.findByRole('region', { name: 'Para la escuela' });
@@ -178,7 +194,7 @@ describe('HomePage showcases from the API', () => {
         pick('o3', necaxa, books[2], 'Para la tarea'),
       ],
     });
-    booksApi.top.mockResolvedValue({ items: [books[0], books[1]], days: 30 });
+    booksApi.top.mockResolvedValue({ items: [books[0], books[1], ...novels.slice(0, 2)] });
     renderHome();
     const picks = await screen.findByRole('region', { name: 'Selección del librero' });
     expect(within(picks).getByText('“Se lee en una tarde”')).toBeInTheDocument();
@@ -192,7 +208,7 @@ describe('HomePage showcases from the API', () => {
     expect(within(picks).getAllByText('Librería Azalea')).toHaveLength(2);
 
     const top = await screen.findByRole('region', { name: 'Lo más apartado' });
-    expect(within(top).getAllByText('Número')).toHaveLength(2);
+    expect(within(top).getAllByText('Número')).toHaveLength(4);
     expect(booksApi.top).toHaveBeenCalledWith({ days: 30, limit: 10 }, expect.anything());
     expect(booksApi.search).toHaveBeenCalledWith({ limit: 12, sort: 'newest' }, expect.anything());
   });
@@ -221,5 +237,14 @@ describe('HomePage results', () => {
     renderHome('/?q=aura');
     expect(await screen.findByText('3 libros encontrados')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '¿Quién lo tiene en Huauchinango?' })).toBeNull();
+  });
+});
+
+describe('HomePage rows', () => {
+  it('hides a row with fewer than 4 books instead of showing it half empty', async () => {
+    booksApi.top.mockResolvedValue({ items: [books[0], books[1]], days: 30 });
+    renderHome();
+    await screen.findByRole('region', { name: 'Para la escuela' });
+    expect(screen.queryByRole('region', { name: 'Lo más apartado' })).toBeNull();
   });
 });

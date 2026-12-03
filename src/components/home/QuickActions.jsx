@@ -4,12 +4,12 @@ import { Icon } from '../icons';
 import { quickActions } from './roleShortcuts';
 
 const tileClass =
-  'flex h-16 flex-col items-center justify-center gap-1 rounded-md border border-rule bg-kraft/70 px-2 text-center text-[13px] font-semibold leading-tight text-ink transition hover:border-leather-300 hover:bg-kraft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leather-600 lg:h-[72px] lg:flex-row lg:justify-start lg:gap-2.5 lg:px-3.5 lg:text-left lg:text-sm';
+  'flex h-20 flex-col items-center justify-center gap-1.5 rounded-md border border-rule bg-kraft/70 px-2 text-center text-[0.9rem] font-semibold leading-tight text-ink transition hover:border-leather-300 hover:bg-kraft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leather-600 sm:h-[4.5rem] sm:flex-row sm:gap-3 sm:px-4 sm:text-base';
 
 function Tile({ to, icon, label }) {
   const content = (
     <>
-      <Icon icon={icon} className="h-[22px] w-[22px] text-leather-700" />
+      <Icon icon={icon} className="h-6 w-6 text-leather-700" />
       <span>{label}</span>
     </>
   );
@@ -29,7 +29,8 @@ function Tile({ to, icon, label }) {
   );
 }
 
-// Six shortcuts under the search; the set changes with the signed-in role.
+// Six large shortcuts under the showcase, in one row on wide screens; the set changes
+// with the signed-in role.
 export default function QuickActions({ hasSchool = true, cheapPrice = 150 }) {
   const { user } = useAuth();
   const actions = quickActions({
@@ -40,7 +41,7 @@ export default function QuickActions({ hasSchool = true, cheapPrice = 150 }) {
   });
   return (
     <nav aria-label="Accesos rápidos">
-      <ul className="grid grid-cols-3 gap-2">
+      <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
         {actions.map(([to, icon, label]) => (
           <Tile key={label} to={to} icon={icon} label={label} />
         ))}

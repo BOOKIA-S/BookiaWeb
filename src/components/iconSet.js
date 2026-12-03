@@ -25,8 +25,10 @@ import {
   MessageSquareQuote,
   Package,
   PackageCheck,
+  Pause,
   PenLine,
   Phone,
+  Play,
   Rabbit,
   ScrollText,
   Search,
@@ -78,6 +80,8 @@ export const ICONS = {
   chevronDown: ChevronDown,
   chevronLeft: ChevronLeft,
   chevronRight: ChevronRight,
+  pause: Pause,
+  play: Play,
 };
 
 // Genre circles and menus: keys are normalized genre names (lowercase, no accents).

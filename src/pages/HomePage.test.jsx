@@ -1,5 +1,4 @@
 import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthContext } from '../context/authContext';
@@ -95,13 +94,16 @@ beforeEach(() => {
 });
 
 describe('HomePage landing', () => {
-  it('opens with the question and a big search box, without a hero card', async () => {
+  it('opens with the question and a big rotating showcase that links to each book', async () => {
     renderHome();
     expect(
       screen.getByRole('heading', { level: 1, name: '¿Quién lo tiene en Huauchinango?' }),
     ).toBeInTheDocument();
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar libros' }), 'rulfo{Enter}');
-    expect(screen.getByTestId('where')).toHaveTextContent('?q=rulfo');
+    const hero = await screen.findByRole('region', { name: 'Destacados de las librerías' });
+    const links = within(hero).getAllByRole('link', { name: /Ver dónde lo tienen/ });
+    expect(links[0].getAttribute('href')).toMatch(/^\/libros\/b\d$/);
+    // The search lives in the header now, not in the page.
+    expect(screen.queryByRole('searchbox')).toBeNull();
   });
 
   it('offers six quick actions with icons', () => {

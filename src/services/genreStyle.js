@@ -54,6 +54,17 @@ export function coverColors(book) {
   return { background: tones[hash(book?.title) % tones.length], color: text };
 }
 
+// Four compositions for the CSS covers (like different pocket collections), chosen by
+// title and author so a row of books does not repeat one template.
+export const COVER_LAYOUTS = ['rules', 'band', 'type', 'frame'];
+
+export function coverLayout(book) {
+  return COVER_LAYOUTS[hash(`${book?.author ?? ''}|${book?.title ?? ''}`) % COVER_LAYOUTS.length];
+}
+
+export const COVER_PAPER = CREAM;
+export const COVER_INK = INK;
+
 export function genreColor(genre) {
   return genreTones(genre).tones[0];
 }

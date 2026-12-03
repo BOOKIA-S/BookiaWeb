@@ -1,7 +1,6 @@
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { ICONS } from '../components/iconSet';
 import BookRow from '../components/home/BookRow';
-import GenreCircles from '../components/home/GenreCircles';
+import GenreIndex from '../components/home/GenreIndex';
 import Mostrador from '../components/home/Mostrador';
 import PicksShelf from '../components/home/PicksShelf';
 import StoreShelves from '../components/home/StoreShelves';
@@ -94,7 +93,7 @@ function Landing() {
         showcaseLoading={slidesLoading}
         hasSchool={hasSchool}
       />
-      <GenreCircles showcase={genreShowcase(books, genres)} />
+      <GenreIndex showcase={genreShowcase(books, genres)} />
       <PicksShelf
         picks={showcase.data?.picks}
         top={showcase.data?.top}
@@ -103,7 +102,6 @@ function Landing() {
       {hasSchool && (
         <BookRow
           id="escuela"
-          icon={ICONS.school}
           title="Para la escuela"
           note="Textos escolares con existencias en el centro"
           href={`/?genre=${encodeURIComponent(SCHOOL_GENRE)}`}
@@ -113,7 +111,6 @@ function Landing() {
       )}
       <BookRow
         id="top"
-        icon={ICONS.top}
         title="Lo más apartado"
         note="Lo que más han apartado en Huauchinango este mes"
         books={showcase.data?.top}
@@ -123,7 +120,6 @@ function Landing() {
       {forYouBooks.length > 0 && (
         <BookRow
           id="para-ti"
-          icon={ICONS.forYou}
           title="Para ti"
           note="Del mismo género que tus favoritos"
           books={forYouBooks}
@@ -131,7 +127,6 @@ function Landing() {
       )}
       <BookRow
         id="menos-150"
-        icon={ICONS.price}
         title={`Por menos de $${CHEAP_PRICE}`}
         href={`/?max_price=${CHEAP_PRICE}`}
         books={inStock(cheap.data?.items)}
@@ -139,7 +134,6 @@ function Landing() {
       />
       <BookRow
         id="ultimos"
-        icon={ICONS.lastCopies}
         title="Últimos ejemplares"
         note="Quedan uno o dos en todo Huauchinango"
         books={lastCopies(books)}
@@ -147,7 +141,6 @@ function Landing() {
       />
       <BookRow
         id="recien"
-        icon={ICONS.newest}
         title="Recién llegados"
         note="Los últimos libros que entraron al catálogo"
         books={newest.data?.items}

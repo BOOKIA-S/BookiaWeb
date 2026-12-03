@@ -1,6 +1,5 @@
 import { Navigate, NavLink, Outlet } from 'react-router-dom';
 import { Icon } from '../../components/icons';
-import { ICONS } from '../../components/iconSet';
 import { useAuth } from '../../hooks/useAuth';
 import { tabsForRole } from './adminTabs';
 
@@ -25,10 +24,7 @@ export default function AdminLayout() {
   const tabs = tabsForRole(user?.role);
   return (
     <div className="space-y-6">
-      <header className="flex items-center gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-kraft text-leather-700">
-          <Icon icon={isStoreOwner ? ICONS.store : ICONS.admin} className="h-6 w-6" />
-        </span>
+      <header className="border-b-[3px] border-double border-rule pb-3">
         <div className="min-w-0">
           <h1 className="font-serif text-3xl font-semibold text-ink">
             {isStoreOwner ? 'Panel de mi tienda' : 'Administración'}

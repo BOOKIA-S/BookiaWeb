@@ -25,7 +25,7 @@ describe('ReservationsManager', () => {
     });
     render(<ReservationsManager showStoreFilter />);
 
-    const row = (await screen.findByText('Aura')).closest('tr');
+    const row = (await screen.findByRole('cell', { name: 'Aura' })).closest('tr');
     expect(within(row).getByText('ana@test.dev')).toBeInTheDocument();
     expect(fetch.mock.calls.some(([url]) => url.includes('status=pendiente'))).toBe(true);
 
@@ -34,6 +34,32 @@ describe('ReservationsManager', () => {
     expect(patch[0]).toContain('/api/reservations/r1/status');
     expect(JSON.parse(patch[1].body)).toEqual({ status: 'confirmada' });
     expect(await screen.findByText(/marcada como confirmada/)).toBeInTheDocument();
+  });
+
+  it('shows phone cards with a folio and asks before cancelling', async () => {
+    const fetch = mockFetch((url, options) => {
+      if (url.includes('/stores')) return jsonResponse([]);
+      if (options?.method === 'PATCH') return jsonResponse({ ...RESERVATION, status: 'cancelada' });
+      return jsonResponse({ items: [{ ...RESERVATION, _id: '64f0aa0000000000c0ffee' }] });
+    });
+    render(<ReservationsManager />);
+
+    const card = await screen.findByRole('listitem', { name: 'Apartado C0FFEE' });
+    expect(within(card).getByRole('button', { name: 'Confirmar apartado' })).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: 'Ya lo recogió' })).toBeInTheDocument();
+
+    await userEvent.click(within(card).getByRole('button', { name: 'Cancelar' }));
+    const dialog = screen.getByRole('alertdialog', { name: '¿Cancelar este apartado?' });
+    expect(within(dialog).getByText(/Folio C0FFEE/)).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(fetch.mock.calls.some(([, options]) => options?.method === 'PATCH')).toBe(false);
+
+    await userEvent.click(within(card).getByRole('button', { name: 'Cancelar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sí, cancelar apartado' }));
+    const patch = fetch.mock.calls.find(([, options]) => options?.method === 'PATCH');
+    expect(JSON.parse(patch[1].body)).toEqual({ status: 'cancelada' });
+    expect(await screen.findByText(/marcada como cancelada/)).toBeInTheDocument();
   });
 
   it('hides the store filter for store owners', async () => {

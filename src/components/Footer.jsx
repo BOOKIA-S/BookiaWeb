@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 
 function Column({ title, children }) {
   return (
@@ -12,6 +13,8 @@ function Column({ title, children }) {
 const linkClass = 'text-leather-100 hover:text-white hover:underline';
 
 export default function Footer() {
+  const { isAdmin, isStoreOwner } = useAuth();
+  const isStaff = isAdmin || isStoreOwner;
   const year = new Date().getFullYear();
   return (
     <footer className="mt-16 bg-leather-900 text-leather-100">
@@ -59,17 +62,39 @@ export default function Footer() {
             </Link>
           </li>
         </Column>
-        <Column title="Tu cuenta">
-          <li>
-            <Link to="/mis-reservas" className={linkClass}>
-              Mis apartados
-            </Link>
-          </li>
-          <li>
-            <Link to="/favoritos" className={linkClass}>
-              Favoritos
-            </Link>
-          </li>
+        <Column title={isStaff ? 'Tu panel' : 'Tu cuenta'}>
+          {isStaff ? (
+            <>
+              <li>
+                <Link to="/admin/resumen" className={linkClass}>
+                  Resumen
+                </Link>
+              </li>
+              <li>
+                <Link to="/admin/reservas" className={linkClass}>
+                  Apartados
+                </Link>
+              </li>
+              <li>
+                <Link to={isAdmin ? '/admin/libros' : '/admin/mi-tienda'} className={linkClass}>
+                  {isAdmin ? 'Libros' : 'Mi tienda'}
+                </Link>
+              </li>
+            </>
+          ) : (
+            <>
+              <li>
+                <Link to="/mis-reservas" className={linkClass}>
+                  Mis apartados
+                </Link>
+              </li>
+              <li>
+                <Link to="/favoritos" className={linkClass}>
+                  Favoritos
+                </Link>
+              </li>
+            </>
+          )}
         </Column>
       </div>
       <div className="border-t border-white/10">

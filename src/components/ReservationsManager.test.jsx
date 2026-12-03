@@ -39,7 +39,7 @@ describe('ReservationsManager', () => {
   it('hides the store filter for store owners', async () => {
     mockFetch(() => jsonResponse({ items: [] }));
     render(<ReservationsManager />);
-    expect(await screen.findByText('No hay reservas con este filtro')).toBeInTheDocument();
+    expect(await screen.findByText('No hay apartados con este filtro')).toBeInTheDocument();
     expect(screen.queryByLabelText('Establecimiento')).not.toBeInTheDocument();
   });
 });

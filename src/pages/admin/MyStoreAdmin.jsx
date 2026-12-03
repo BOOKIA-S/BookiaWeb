@@ -24,7 +24,21 @@ function StoreSummary({ store }) {
           <dt className="text-xs font-semibold uppercase tracking-wide text-leather-600">
             {label}
           </dt>
-          <dd className="break-words text-stone-700">{value || '—'}</dd>
+          <dd className="break-words text-stone-700">
+            {label === 'Mapa' && value ? (
+              // The raw Google Maps URL is hundreds of characters long: show a link instead.
+              <a
+                href={value}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-leather-700 underline"
+              >
+                Ver en Google Maps
+              </a>
+            ) : (
+              value || '—'
+            )}
+          </dd>
         </div>
       ))}
     </dl>

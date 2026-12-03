@@ -12,7 +12,7 @@ const RESERVATION = {
   book_id: 'b1',
   store_id: 's1',
   book: { _id: 'b1', title: 'Aura', author: 'Carlos Fuentes' },
-  store: { _id: 's1', name: 'Librería Centro', address: 'Calle 1' },
+  store: { _id: 's1', name: 'Librería Centro', address: 'Calle 1', phone: '776 762 0000' },
   quantity: 2,
   price: 100,
   status: 'pendiente',
@@ -49,25 +49,39 @@ describe('MyReservationsPage', () => {
     renderPage({ status: 'authenticated', isAuthenticated: true });
 
     expect(await screen.findByRole('link', { name: 'Aura' })).toHaveAttribute('href', '/libros/b1');
-    expect(screen.getByText('2 ejemplares')).toBeInTheDocument();
+    expect(screen.getByText('2 ejemplares · $200')).toBeInTheDocument();
     expect(screen.getByText('Pendiente')).toBeInTheDocument();
+    // Ticket: folio to say at the counter, what "Pendiente" means, call and directions.
+    expect(screen.getByRole('listitem', { name: 'Apartado R1' })).toBeInTheDocument();
+    expect(screen.getByText(/La librería aún no lo confirma/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Llamar a la librería' })).toHaveAttribute(
+      'href',
+      'tel:7767620000',
+    );
+    expect(screen.getByRole('link', { name: 'Cómo llegar' }).getAttribute('href')).toContain(
+      'google.com/maps/search',
+    );
 
     // It asks first; "No, lo conservo" leaves it as it was.
-    await userEvent.click(screen.getByRole('button', { name: 'Cancelar reserva' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar apartado' }));
     expect(screen.getByRole('alertdialog', { name: '¿Cancelar tu apartado?' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'No, lo conservo' })).toHaveFocus();
     await userEvent.click(screen.getByRole('button', { name: 'No, lo conservo' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    expect(fetch).toHaveBeenCalledTimes(1);
+    // Only the list was asked to the API (the ticket cover may look up Open Library).
+    const apiCalls = () => fetch.mock.calls.filter(([url]) => url.includes('/api/'));
+    expect(apiCalls()).toHaveLength(1);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cancelar reserva' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar apartado' }));
     await userEvent.click(screen.getByRole('button', { name: 'Sí, cancelar' }));
-    expect(fetch.mock.calls[1][0]).toContain('/api/reservations/r1/cancel');
+    expect(apiCalls()[1][0]).toContain('/api/reservations/r1/cancel');
     expect(await screen.findByText('Cancelada')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Aura' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Librería Centro' })).toBeInTheDocument();
     expect(screen.queryByText('Libro no disponible')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Cancelar reserva' })).not.toBeInTheDocument();
+    // A cancelled one moves to the history.
+    expect(screen.getByRole('heading', { name: 'Historial' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancelar apartado' })).not.toBeInTheDocument();
   });
 
   it('shows an empty state without reservations', async () => {

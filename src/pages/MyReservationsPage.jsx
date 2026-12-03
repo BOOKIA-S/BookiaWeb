@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ConfirmDialog from '../components/ConfirmDialog';
-import ReservationStatusBadge from '../components/ReservationStatusBadge';
+import ReservationTicket from '../components/ReservationTicket';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessages';
 import { useAsync } from '../hooks/useAsync';
 import { useAuth } from '../hooks/useAuth';
 import { reservationsApi } from '../services/bookiaApi';
-import { formatCopies, formatDateTime, formatPrice } from '../services/format';
-import { isActiveReservation } from '../services/reservations';
+import { sortForReader } from '../services/reservations';
 import { ICONS } from '../components/iconSet';
 
 // Reader's reservations: what they set aside, where to pick it up and until when.
@@ -38,6 +37,7 @@ export default function MyReservationsPage() {
   }
 
   const items = (reservations.data?.items ?? []).map((item) => updated[item._id] ?? item);
+  const { active, past } = sortForReader(items);
 
   async function cancel(reservation) {
     setToCancel(null);
@@ -56,7 +56,7 @@ export default function MyReservationsPage() {
         },
       }));
     } catch (err) {
-      setError(err.message || 'No se pudo cancelar la reserva.');
+      setError(err.message || 'No se pudo cancelar el apartado.');
     } finally {
       setCancelling(null);
     }
@@ -67,7 +67,8 @@ export default function MyReservationsPage() {
       <div>
         <h1 className="font-serif text-3xl font-bold text-leather-800">Mis apartados</h1>
         <p className="mt-1 text-sm text-stone-600">
-          Una reserva aparta los ejemplares 48 horas. Recógelos y págalos directamente en la tienda.
+          La librería te guarda los ejemplares 48 horas. Di tu folio en el mostrador y paga ahí
+          mismo.
         </p>
       </div>
       {error && (
@@ -77,78 +78,35 @@ export default function MyReservationsPage() {
       )}
       {items.length === 0 ? (
         <EmptyState title="Aún no tienes apartados" icon={ICONS.reservation}>
-          Abre un libro y toca «Reservar» en la tienda donde quieras recogerlo.
+          Abre un libro y toca «Apartar» en la librería donde quieras recogerlo.
         </EmptyState>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
-          {items.map((reservation) => {
-            const active = isActiveReservation(reservation);
-            return (
-              <li key={reservation._id} className="card flex flex-col gap-3 p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <Link
-                      to={`/libros/${reservation.book_id}`}
-                      className="font-serif text-lg font-bold text-ink hover:text-leather-700"
-                    >
-                      {reservation.book?.title ?? 'Libro no disponible'}
-                    </Link>
-                    {reservation.book?.author && (
-                      <p className="text-sm text-stone-600">{reservation.book.author}</p>
-                    )}
-                  </div>
-                  <ReservationStatusBadge status={reservation.status} />
-                </div>
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                  <div>
-                    <dt className="text-xs font-semibold uppercase text-leather-600">Tienda</dt>
-                    <dd>
-                      <Link
-                        to={`/librerias/${reservation.store_id}`}
-                        className="text-leather-700 hover:underline"
-                      >
-                        {reservation.store?.name ?? '—'}
-                      </Link>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-semibold uppercase text-leather-600">Cantidad</dt>
-                    <dd>{formatCopies(reservation.quantity)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-semibold uppercase text-leather-600">Total</dt>
-                    <dd>
-                      {typeof reservation.price === 'number'
-                        ? formatPrice(reservation.price * reservation.quantity)
-                        : '—'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-semibold uppercase text-leather-600">
-                      {active ? 'Recoger antes de' : 'Reservado el'}
-                    </dt>
-                    <dd>
-                      {formatDateTime(active ? reservation.expires_at : reservation.created_at)}
-                    </dd>
-                  </div>
-                </dl>
-                {active && reservation.store?.address && (
-                  <p className="text-sm text-stone-600">{reservation.store.address}</p>
-                )}
-                {active && (
-                  <button
-                    type="button"
-                    onClick={() => setToCancel(reservation)}
-                    disabled={cancelling === reservation._id}
-                    className="btn-secondary self-start"
-                  >
-                    {cancelling === reservation._id ? 'Cancelando…' : 'Cancelar reserva'}
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {active.length > 0 && (
+            <ul className="grid gap-4 md:grid-cols-2">
+              {active.map((reservation) => (
+                <ReservationTicket
+                  key={reservation._id}
+                  reservation={reservation}
+                  cancelling={cancelling === reservation._id}
+                  onCancel={setToCancel}
+                />
+              ))}
+            </ul>
+          )}
+          {past.length > 0 && (
+            <section aria-labelledby="historial" className="space-y-3 pt-4">
+              <h2 id="historial" className="section-title">
+                Historial
+              </h2>
+              <ul className="grid gap-4 md:grid-cols-2">
+                {past.map((reservation) => (
+                  <ReservationTicket key={reservation._id} reservation={reservation} />
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
       )}
       <ConfirmDialog
         open={Boolean(toCancel)}

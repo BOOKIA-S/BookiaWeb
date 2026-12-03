@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import AlertButton from '../components/AlertButton';
 import BackLink from '../components/BackLink';
 import BookCover from '../components/BookCover';
 import FavoriteButton from '../components/FavoriteButton';
@@ -125,6 +126,11 @@ export default function BookDetailPage() {
               <EmptyState title="Ninguna librería lo tiene por ahora" icon={ICONS.store} />
             ) : (
               <OfferTable offers={offers} bookId={book._id} onReserved={handleReserved} />
+            )}
+            {!firstInStock && (
+              <div className="mt-4">
+                <AlertButton bookId={book._id} />
+              </div>
             )}
           </section>
         </div>

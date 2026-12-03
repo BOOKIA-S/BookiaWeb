@@ -44,6 +44,13 @@ export const favoritesApi = {
   remove: (bookId) => http.delete(`/favorites/${encodeURIComponent(bookId)}`),
 };
 
+// "Avisarme": readers ask to hear when a sold-out book is back (push in the BOOKIA app).
+export const alertsApi = {
+  list: (options) => http.get('/alerts', options),
+  add: (bookId) => http.post('/alerts', { book_id: bookId }),
+  remove: (bookId) => http.delete(`/alerts/${encodeURIComponent(bookId)}`),
+};
+
 export const auditApi = {
   list: (limit = 50) => http.get('/audit-logs', { params: { limit } }),
 };

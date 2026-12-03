@@ -40,7 +40,9 @@ export default function OfferTable({ offers, bookId, onReserved }) {
             <li
               key={offer._id}
               className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 py-4 md:grid-cols-[minmax(0,1fr)_6rem_8rem_9rem] md:items-start ${
-                level === 'out' ? 'opacity-70' : ''
+                // Sold out reads from the "Agotado" label and a quiet background, not from
+                // fading the text (that took the price down to 3.9:1).
+                level === 'out' ? 'bg-stone-50' : ''
               }`}
             >
               <div className="min-w-0">

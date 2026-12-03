@@ -138,7 +138,7 @@ export default function MyStoreAdmin() {
         <div className="card space-y-4 p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-leather-500">
+              <p className="text-xs font-semibold uppercase tracking-widest text-leather-600">
                 Tu librería
               </p>
               <h2 className="font-serif text-2xl font-bold text-leather-800">{store.name}</h2>

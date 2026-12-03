@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
         className="card space-y-4 border-t-4 border-t-leather-700 bg-leather-50/40 p-6 sm:p-8"
       >
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-leather-500">
+          <p className="text-xs font-semibold uppercase tracking-widest text-leather-600">
             Administración y dueños de tienda
           </p>
           <h1 className="font-serif text-2xl font-bold text-leather-800">Acceso al panel</h1>

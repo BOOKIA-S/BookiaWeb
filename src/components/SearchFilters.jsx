@@ -174,7 +174,7 @@ export default function SearchFilters({
           >
             <div className="flex items-center justify-between border-b border-leather-100 px-5 py-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-leather-500">
+                <p className="text-xs font-semibold uppercase tracking-widest text-leather-600">
                   Afina tu búsqueda
                 </p>
                 <h2 id="filters-drawer-title" className="font-serif text-2xl font-bold text-ink">

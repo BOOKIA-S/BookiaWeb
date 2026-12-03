@@ -94,7 +94,7 @@ export default function StoreDetailPage() {
                           // The link's ::after covers the whole row, so any click on it opens the book.
                           <Link
                             to={`/libros/${bookId}`}
-                            className="font-semibold text-ink after:absolute after:inset-0 after:content-[''] group-hover:text-leather-700 group-hover:underline focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-leather-400"
+                            className="font-semibold text-ink after:absolute after:inset-0 after:content-[''] group-hover:text-leather-700 group-hover:underline focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-leather-600"
                           >
                             {offer.book.title}
                           </Link>

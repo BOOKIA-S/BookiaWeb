@@ -22,7 +22,7 @@ export default function HomeSearch({ compact = false, bare = false }) {
       </label>
       <Icon
         icon={ICONS.search}
-        className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-leather-500"
+        className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-leather-600"
       />
       <input
         id="q"
@@ -31,7 +31,7 @@ export default function HomeSearch({ compact = false, bare = false }) {
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Título, autor o ISBN"
         autoComplete="off"
-        className="h-[52px] w-full rounded-md border border-leather-300 bg-white pl-12 pr-28 text-base text-ink sm:text-lg shadow-[0_1px_0_rgb(51_28_15/0.06)] placeholder:text-stone-400 focus:border-leather-500 focus:outline-none focus:ring-2 focus:ring-leather-200"
+        className="h-[52px] w-full rounded-md border border-field bg-white pl-12 pr-28 text-base text-ink sm:text-lg shadow-[0_1px_0_rgb(51_28_15/0.06)] placeholder:text-stone-500 focus:border-leather-600 focus:outline-none focus:ring-2 focus:ring-leather-600/60"
       />
       <button type="submit" className="btn-primary absolute inset-y-2 right-2 px-5">
         Buscar

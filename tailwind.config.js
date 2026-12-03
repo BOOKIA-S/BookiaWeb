@@ -1,3 +1,5 @@
+import colors from 'tailwindcss/colors';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
@@ -21,6 +23,14 @@ export default {
           800: '#4f2b16',
           900: '#331c0f',
         },
+        // Accessible greys (WCAG 1.4.3 / 1.4.11). Tailwind's stone-500 #78716c gave 4.49:1 on
+        // paper, just under AA, in 26 places: it is redefined here so every quiet text passes.
+        stone: {
+          ...colors.stone,
+          500: '#6b645e', // 5.45:1 on paper, 5.8:1 on white, 4.6:1 on kraft
+        },
+        // Border of form fields: 3.24:1 on white, so the field can be seen.
+        field: '#a68a6d',
         sage: {
           100: '#e3ece1',
           600: '#4f7a4a',

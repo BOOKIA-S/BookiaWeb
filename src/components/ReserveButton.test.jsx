@@ -37,14 +37,14 @@ describe('ReserveButton', () => {
   it('reserves the chosen quantity for a reader', async () => {
     const fetch = mockFetch(() => jsonResponse({ _id: 'r1', quantity: 2 }, 201));
     const onReserved = renderButton(READER);
-    await userEvent.selectOptions(screen.getByLabelText('Cantidad a reservar'), '2');
+    await userEvent.selectOptions(screen.getByLabelText('Cantidad a apartar'), '2');
     await userEvent.click(screen.getByRole('button', { name: 'Apartar' }));
 
     const [url, options] = fetch.mock.calls[0];
     expect(url).toContain('/api/reservations');
     expect(JSON.parse(options.body)).toEqual({ offer_id: 'o1', quantity: 2 });
     expect(onReserved).toHaveBeenCalledWith('o1', 2);
-    expect(await screen.findByRole('link', { name: 'Ver mis reservas' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Mis apartados' })).toHaveAttribute(
       'href',
       '/mis-reservas',
     );

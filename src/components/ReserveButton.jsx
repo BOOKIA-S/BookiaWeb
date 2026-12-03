@@ -57,7 +57,7 @@ export default function ReserveButton({ offer, bookId, onReserved }) {
                 value={quantity}
                 onChange={(event) => setQuantity(Number(event.target.value))}
                 className="input w-auto py-1.5"
-                aria-label="Cantidad a reservar"
+                aria-label="Cantidad a apartar"
               >
                 {options.map((value) => (
                   <option key={value} value={value}>
@@ -81,9 +81,9 @@ export default function ReserveButton({ offer, bookId, onReserved }) {
       )}
       {feedback?.type === 'success' && (
         <p role="status" className="text-sm text-sage-700">
-          ¡Listo! Tienes 48 horas para recogerlo y pagarlo en la tienda.{' '}
+          ¡Listo! Tienes 48 horas para recogerlo y pagarlo en la tienda. Tu folio está en{' '}
           <Link to="/mis-reservas" className="font-semibold underline">
-            Ver mis reservas
+            Mis apartados
           </Link>
         </p>
       )}

@@ -3,12 +3,14 @@ import { ICONS } from '../components/iconSet';
 import BookRow from '../components/home/BookRow';
 import GenreCircles from '../components/home/GenreCircles';
 import Mostrador from '../components/home/Mostrador';
+import PicksShelf from '../components/home/PicksShelf';
 import StoreShelves from '../components/home/StoreShelves';
 import SearchResults from '../components/SearchResults';
 import { useAsync } from '../hooks/useAsync';
 import { useAuth } from '../hooks/useAuth';
 import { FILTER_KEYS } from '../hooks/useSearchFilters';
 import { booksApi, favoritesApi, reservationsApi, storesApi } from '../services/bookiaApi';
+import { heroSlides } from '../services/heroSlides';
 import { forYou, genreShowcase, inStock, lastCopies } from '../services/homeSections';
 
 const SCHOOL_GENRE = 'Texto escolar';
@@ -69,6 +71,14 @@ function Landing() {
   const showcase = useAsync(loadShowcase, []);
   const books = catalog.data?.books ?? [];
   const forYouBooks = forYou(reader.data?.favorites, books);
+  const slides = heroSlides({
+    picks: showcase.data?.picks,
+    newest: newest.data?.items,
+    top: showcase.data?.top,
+    school: school.data?.items,
+    catalog: books,
+  });
+  const slidesLoading = showcase.loading || newest.loading || catalog.loading;
   const accountDeleted = Boolean(useLocation().state?.accountDeleted);
 
   return (
@@ -80,12 +90,16 @@ function Landing() {
       )}
       <Mostrador
         reservations={reader.data?.reservations}
-        picks={showcase.data?.picks}
-        top={showcase.data?.top}
-        showcaseLoading={showcase.loading}
+        slides={slidesLoading ? [] : slides}
+        showcaseLoading={slidesLoading}
         hasSchool={hasSchool}
       />
       <GenreCircles showcase={genreShowcase(books, genres)} />
+      <PicksShelf
+        picks={showcase.data?.picks}
+        top={showcase.data?.top}
+        loading={showcase.loading}
+      />
       {hasSchool && (
         <BookRow
           id="escuela"

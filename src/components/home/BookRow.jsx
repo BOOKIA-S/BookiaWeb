@@ -53,7 +53,7 @@ export default function BookRow({
   return (
     <section
       id={compact ? undefined : id}
-      className="scroll-mt-24"
+      className="scroll-mt-36 lg:scroll-mt-24"
       aria-labelledby={compact ? undefined : headingId}
       aria-label={compact ? title : undefined}
     >

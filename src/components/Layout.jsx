@@ -13,7 +13,7 @@ export default function Layout() {
         Saltar al contenido
       </a>
       <Header />
-      <main id="contenido" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main id="contenido" className="page-container flex-1 py-8 lg:py-10">
         <Outlet />
       </main>
       <Footer />

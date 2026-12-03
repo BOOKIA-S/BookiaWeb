@@ -38,13 +38,17 @@ function ShelfBook({ item }) {
   );
 }
 
-// The shelf at the top of the home: real covers the bookstores recommend, moved only by the
+// "Selección del librero": every pick with its note, below the big carousel, moved only by the
 // reader (swipe, arrows or keys), never on its own.
 export default function PicksShelf({ picks, top, loading }) {
   const { items, title } = shelfItems(picks, top);
   if (!loading && items.length === 0) return null;
   return (
-    <section id="picks" aria-labelledby="picks-title" className="scroll-mt-24">
+    <section
+      id="selecciones"
+      aria-labelledby="picks-title"
+      className="scroll-mt-36 lg:scroll-mt-24"
+    >
       <Carousel
         label={title}
         renderHeader={(controls) => (
@@ -62,12 +66,12 @@ export default function PicksShelf({ picks, top, loading }) {
       >
         {loading && items.length === 0
           ? Array.from({ length: 4 }, (_, index) => (
-              <CarouselItem key={index} className="w-[128px] sm:w-[140px]">
+              <CarouselItem key={index} className="w-[8rem] sm:w-[8.75rem]">
                 <div className="aspect-[2/3] rounded-[2px] bg-[#efe4d3] motion-safe:animate-pulse" />
               </CarouselItem>
             ))
           : items.map((item) => (
-              <CarouselItem key={item.key} className="w-[128px] sm:w-[140px]">
+              <CarouselItem key={item.key} className="w-[8rem] sm:w-[8.75rem]">
                 <ShelfBook item={item} />
               </CarouselItem>
             ))}

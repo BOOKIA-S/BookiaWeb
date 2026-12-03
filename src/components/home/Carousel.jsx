@@ -83,6 +83,6 @@ export default function Carousel({ label, children, renderHeader }) {
   );
 }
 
-export function CarouselItem({ children, className = 'w-[132px] sm:w-[148px]' }) {
+export function CarouselItem({ children, className = 'w-[8.25rem] sm:w-[9.25rem]' }) {
   return <li className={`min-w-0 shrink-0 grow-0 ${className}`}>{children}</li>;
 }

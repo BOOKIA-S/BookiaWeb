@@ -18,7 +18,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="mt-16 bg-leather-900 text-leather-100">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div className="page-container grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
           <p className="font-serif text-2xl font-semibold text-white">
             BOOK<span className="text-leather-300">IA</span>
@@ -98,7 +98,7 @@ export default function Footer() {
         </Column>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-leather-200">
+        <p className="page-container py-4 text-xs text-leather-200">
           © {year} BOOKIA · Hecho en Huauchinango, Puebla · Precios y existencias informados por
           cada librería.
         </p>

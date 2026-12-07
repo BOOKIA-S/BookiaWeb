@@ -13,7 +13,7 @@ Por eso **`VITE_API_URL` se deja vacía** en Vercel.
 
 ## Pasos
 
-1. Si Render le dio a la API una URL distinta de `https://bookia-api.onrender.com`, cambia esa URL en `vercel.json` (una línea) y súbela a `main`.
+1. Si Render le dio a la API una URL distinta de `https://bookia-api-j2yr.onrender.com`, cambia esa URL en `vercel.json` (una línea) y súbela a `main`.
 2. Entra a https://vercel.com con tu cuenta de GitHub, **Add New > Project** y elige `BOOKIA-S/BookiaWeb`. Vercel detecta Vite; no cambies nada y dale **Deploy**.
 3. Copia la URL que te da (por ejemplo `https://bookia-web.vercel.app`) y ponla en `CLIENT_URL` del servicio de Render (sin `/` al final). Render se redespliega solo.
 4. Prueba `https://<tu-web>.vercel.app/api/health` (debe responder `{"status":"ok"}`), busca un libro y entra a `/admin/login`.

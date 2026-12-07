@@ -7,12 +7,14 @@ import ChangePasswordPage from './pages/ChangePasswordPage';
 import AboutPage from './pages/AboutPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import FavoritesPage from './pages/FavoritesPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import MyReservationsPage from './pages/MyReservationsPage';
 import NotFoundPage from './pages/NotFoundPage';
 import PrivacyPage from './pages/PrivacyPage';
 import ProfilePage from './pages/ProfilePage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import StoreDetailPage from './pages/StoreDetailPage';
 import StoresPage from './pages/StoresPage';
 import PanelSummary from './pages/admin/PanelSummary';
@@ -44,6 +46,8 @@ export default function App() {
         <Route path="sobre" element={<AboutPage />} />
         <Route path="privacidad" element={<PrivacyPage />} />
         <Route path="ingresar" element={<LoginPage />} />
+        <Route path="olvide-contrasena" element={<ForgotPasswordPage />} />
+        <Route path="restablecer-contrasena" element={<ResetPasswordPage />} />
         <Route element={<ReaderRoute />}>
           <Route path="favoritos" element={<FavoritesPage />} />
           <Route path="perfil" element={<ProfilePage />} />

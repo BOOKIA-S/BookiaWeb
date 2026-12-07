@@ -17,6 +17,16 @@ function renderPage(auth) {
 }
 
 describe('LoginPage', () => {
+  it('links to password recovery only while signing in', async () => {
+    renderPage({});
+    expect(screen.getByRole('link', { name: '¿Olvidaste tu contraseña?' })).toHaveAttribute(
+      'href',
+      '/olvide-contrasena',
+    );
+    await userEvent.click(screen.getByRole('tab', { name: 'Crear cuenta' }));
+    expect(screen.queryByRole('link', { name: '¿Olvidaste tu contraseña?' })).toBeNull();
+  });
+
   it('signs a reader in and offers a separate admin access', async () => {
     const login = vi.fn().mockResolvedValue({});
     renderPage({ login });

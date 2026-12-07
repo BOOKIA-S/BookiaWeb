@@ -147,6 +147,14 @@ export default function LoginPage() {
               className="input"
             />
             {isRegister && <p className="mt-1 text-xs text-stone-500">Mínimo 8 caracteres.</p>}
+            {!isRegister && (
+              <Link
+                to="/olvide-contrasena"
+                className="mt-2 inline-block text-sm font-semibold text-leather-600 hover:underline"
+              >
+                ¿Olvidaste tu contraseña?
+              </Link>
+            )}
           </div>
           {isRegister && (
             <div className="space-y-2 rounded-md bg-kraft/50 p-3 text-xs leading-relaxed text-stone-700">

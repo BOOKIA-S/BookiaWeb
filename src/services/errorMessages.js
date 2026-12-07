@@ -16,6 +16,11 @@ const EXACT = {
   'New password must be different from the current one':
     'La contraseña nueva debe ser distinta de la actual.',
   'You must change your password first': 'Primero cambia tu contraseña.',
+  'Too many password reset requests, please try again later':
+    'Ya pediste varios enlaces. Espera unos 15 minutos y revisa tu correo, también en spam.',
+  'Invalid or expired reset link':
+    'El enlace no es válido o ya venció. Pide uno nuevo para restablecer tu contraseña.',
+  'Password must have at least 8 characters': 'La contraseña debe tener al menos 8 caracteres.',
   'Authentication required': 'Inicia sesión para continuar.',
   'Invalid Authorization header': 'Tu sesión expiró. Inicia sesión de nuevo.',
   'Invalid or expired session': 'Tu sesión expiró. Inicia sesión de nuevo.',

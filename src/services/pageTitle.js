@@ -14,6 +14,8 @@ const STATIC = {
   '/mis-reservas': 'Mis apartados',
   '/admin/login': 'Acceso del panel',
   '/cambiar-contrasena': 'Cambiar contraseña',
+  '/olvide-contrasena': 'Recuperar contraseña',
+  '/restablecer-contrasena': 'Nueva contraseña',
   '/admin/resumen': 'Panel · Resumen',
   '/admin/reservas': 'Panel · Apartados',
   '/admin/libros': 'Panel · Libros',

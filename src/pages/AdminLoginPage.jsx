@@ -74,6 +74,12 @@ export default function AdminLoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             className="input"
           />
+          <Link
+            to="/olvide-contrasena"
+            className="mt-2 inline-block text-sm font-semibold text-leather-600 hover:underline"
+          >
+            ¿Olvidaste tu contraseña?
+          </Link>
         </div>
         {error && (
           <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
